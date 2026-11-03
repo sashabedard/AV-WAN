@@ -31,7 +31,7 @@ describe('migration 1 → 2', () => {
       ]
     }
     expect(migrate(doc, messages('fr'))).toEqual({
-      schemaVersion: 4,
+      schemaVersion: 5,
       devices: [
         { id: 'f', templateId: 'dmx-fixture', dmx: { footprint: 1 } },
         { id: 'g', templateId: 'generic' },
@@ -41,13 +41,13 @@ describe('migration 1 → 2', () => {
   })
 
   it('un document sans liste d’appareils passe quand même', () => {
-    expect(migrate({ schemaVersion: 1 }, messages('fr'))).toEqual({ schemaVersion: 4 })
+    expect(migrate({ schemaVersion: 1 }, messages('fr'))).toEqual({ schemaVersion: 5 })
   })
 
   it('1 → 2 : une ancienne bande reçoit sa prise DC et le type WS2812B, sans longueur', () => {
     const doc = { schemaVersion: 1, devices: [{ id: 'led', templateId: 'led-strip', ports: [{ id: 'IN', label: 'IN', connector: 'pixel' }] }] }
     expect(migrate(doc, messages('fr'))).toEqual({
-      schemaVersion: 4,
+      schemaVersion: 5,
       devices: [
         {
           id: 'led',
@@ -62,7 +62,7 @@ describe('migration 1 → 2', () => {
 
 describe('migration 2 → 3', () => {
   it('2 → 3 : seul le numéro de version change', () => {
-    expect(migrate({ schemaVersion: 2, devices: [] }, messages('fr'))).toEqual({ schemaVersion: 4, devices: [] })
+    expect(migrate({ schemaVersion: 2, devices: [] }, messages('fr'))).toEqual({ schemaVersion: 5, devices: [] })
   })
 })
 
@@ -124,7 +124,18 @@ describe('migration 3 → 4', () => {
       devices: v4.devices.map((d) => (d.id === 'cam1' ? { ...d, portState: {}, ip: ip('10.40.0.21') } : d))
     }
     const out = migrate(v3, messages('fr'))
-    expect(out.schemaVersion).toBe(4)
+    expect(out.schemaVersion).toBe(5)
     expect(ProjectSchema.parse(out)).toEqual(v4)
+  })
+})
+
+describe('migration 4 → 5', () => {
+  it('ne transforme que la version', () => {
+    const devices = [{ id: 'd1', ports: [{ id: 'eth0', label: 'eth0', connector: 'rj45' }] }]
+    expect(MIGRATIONS[4]!({ schemaVersion: 4, devices })).toEqual({ schemaVersion: 5, devices })
+  })
+
+  it('migrate amène un document v4 en v5', () => {
+    expect(migrate({ schemaVersion: 4, devices: [] }, messages('fr')).schemaVersion).toBe(5)
   })
 })

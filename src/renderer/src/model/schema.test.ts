@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { SwitchSpecSchema, DeviceSchema, DeviceTemplateSchema, IconRefSchema, PortStateSchema, ProjectSchema } from './schema'
+import { SwitchSpecSchema, DeviceSchema, PortDefSchema, DeviceTemplateSchema, IconRefSchema, PortStateSchema, ProjectSchema } from './schema'
 import { sampleProject } from './__fixtures__/sample'
 
 describe('ProjectSchema', () => {
@@ -85,5 +85,23 @@ describe('SwitchSpecSchema', () => {
   it('refuse 5 et 2,5 cages', () => {
     expect(SwitchSpecSchema.safeParse({ ...base, sfpPlus: 5 }).success).toBe(false)
     expect(SwitchSpecSchema.safeParse({ ...base, sfpPlus: 2.5 }).success).toBe(false)
+  })
+})
+
+describe('sens des ports et rangement par sens', () => {
+  const port = { id: 'MIC1', label: 'MIC1', connector: 'dmx' as const }
+
+  it('accepte un port orienté en entrée', () => {
+    expect(PortDefSchema.parse({ ...port, dir: 'in' }).dir).toBe('in')
+  })
+
+  it('refuse un sens inconnu', () => {
+    expect(PortDefSchema.safeParse({ ...port, dir: 'both' }).success).toBe(false)
+  })
+
+  it('accepte portFlow in-left et refuse left', () => {
+    const d = sampleProject().devices[0]!
+    expect(DeviceSchema.safeParse({ ...d, portFlow: 'in-left' }).success).toBe(true)
+    expect(DeviceSchema.safeParse({ ...d, portFlow: 'left' }).success).toBe(false)
   })
 })
