@@ -1,16 +1,16 @@
 // Écran « Quoi de neuf » (une fois par version) : ton chaleureux, tutoiement.
 export const whatsNew = {
-  title: 'Quoi de neuf dans AV·WAN 1.5 ✨',
-  intro: 'Une mise à jour pleine de petites attentions pour tes régies, tes serveurs et tes machines virtuelles. Bonne découverte !',
+  title: 'Quoi de neuf dans AV·WAN 1.6 ✨',
+  intro: 'Une mise à jour pour celles et ceux qui pensent en signal flow : des entrées, des sorties, et tout l’audio analogique. Bonne découverte !',
   items: [
-    { title: 'Plusieurs IP par port', text: 'Chaque port réseau accueille autant d’adresses que tu veux : « + IP », en statique ou en DHCP.' },
-    { title: 'Cartes et ports éditables', text: 'Ajoute une carte GPU, réseau ou capture, renomme ou retire des ports. Le DisplayPort fait son entrée.' },
-    { title: 'Côté des prises par type', text: 'Réseau à gauche, vidéo à droite, alimentation en bas : chaque type de prise choisit son côté.' },
-    { title: 'Des VMs dans la tuile de l’hôte', text: 'Tes machines virtuelles se nichent dans leur serveur, avec leurs vNIC pontées et leurs IP.' },
-    { title: 'Section Matériel', text: 'OS, CPU, RAM, stockage et GPU, pour les machines physiques comme pour les VMs.' },
-    { title: 'Des rapports plus riches', text: 'Le plan IP liste chaque adresse, VMs comprises, et les fiches montrent le matériel et les VMs.' }
+    { title: 'Entrées et sorties', text: 'Un port peut être une entrée ou une sortie : il devient un petit triangle qui pointe dans le sens du signal.' },
+    { title: 'Ranger par sens', text: 'Entrées à gauche, sorties à droite, ou en haut et en bas : choisis l’orientation, la tuile se range toute seule.' },
+    { title: 'Audio analogique', text: 'XLR, jack, RCA, speakON et bornier HP font leur entrée, avec les câbles micro / ligne et HP.' },
+    { title: 'Console, ampli, HP, sub, DI', text: 'De nouveaux gabarits déjà orientés, du micro jusqu’au sub, prêts à glisser sur le canvas.' },
+    { title: 'Des modèles connus', text: 'Crown XLS 1502, QSC K12.2 et KS118, Yamaha MG10XU, Radial ProDI, avec leurs vraies prises.' },
+    { title: 'Le sens dans les fiches', text: 'Chaque branchement des fiches appareil dit si le port est une entrée ou une sortie.' }
   ],
   noteTitle: 'Bon à savoir',
-  note: 'Les fichiers enregistrés en 1.5 ne s’ouvrent plus correctement dans la 1.4 ; une copie .bak de ton fichier d’origine est créée à côté de lui à la première ouverture.',
+  note: 'Les fichiers enregistrés en 1.6 ne s’ouvrent plus correctement dans la 1.5 ; une copie .bak de ton fichier d’origine est créée à côté de lui à la première ouverture.',
   close: 'C’est parti !'
 } as const

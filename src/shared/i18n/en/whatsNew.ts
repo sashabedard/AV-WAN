@@ -1,17 +1,17 @@
 import type { Messages } from '../messages'
 
 export const whatsNew: Messages['whatsNew'] = {
-  title: 'What’s new in AV·WAN 1.5 ✨',
-  intro: 'An update full of little touches for your control rooms, your servers and your virtual machines. Enjoy!',
+  title: 'What’s new in AV·WAN 1.6 ✨',
+  intro: 'An update for everyone who thinks in signal flow: inputs, outputs, and all of analog audio. Enjoy!',
   items: [
-    { title: 'Several IPs per port', text: 'Each network port takes as many addresses as you like: “+ IP”, static or DHCP.' },
-    { title: 'Editable cards and ports', text: 'Add a GPU, network or capture card, rename or remove ports. DisplayPort joins the party.' },
-    { title: 'Port side by type', text: 'Network on the left, video on the right, power at the bottom: each kind of port picks its side.' },
-    { title: 'VMs inside the host tile', text: 'Your virtual machines nest inside their server, with their bridged vNICs and their IPs.' },
-    { title: 'Hardware section', text: 'OS, CPU, RAM, storage and GPU, for physical machines and VMs alike.' },
-    { title: 'Richer reports', text: 'The IP plan lists every address, VMs included, and device sheets show hardware and VMs.' }
+    { title: 'Inputs and outputs', text: 'A port can be an input or an output: it becomes a small triangle pointing the way the signal flows.' },
+    { title: 'Arrange by direction', text: 'Inputs on the left, outputs on the right, or top and bottom: pick the orientation and the tile sorts itself out.' },
+    { title: 'Analog audio', text: 'XLR, jack, RCA, speakON and binding posts join in, with mic / line and speaker cables.' },
+    { title: 'Mixer, amp, speakers, subs, DI', text: 'New templates already oriented, from the mic to the sub, ready to drop on the canvas.' },
+    { title: 'Well-known models', text: 'Crown XLS 1502, QSC K12.2 and KS118, Yamaha MG10XU, Radial ProDI, with their real connectors.' },
+    { title: 'Direction in the sheets', text: 'Every connection in the device sheets says whether the port is an input or an output.' }
   ],
   noteTitle: 'Good to know',
-  note: 'Files saved with 1.5 no longer open correctly in 1.4; the first time you open a file, a .bak copy of your original is created next to it.',
+  note: 'Files saved with 1.6 no longer open correctly in 1.5; the first time you open a file, a .bak copy of your original is created next to it.',
   close: 'Let’s go!'
 }
