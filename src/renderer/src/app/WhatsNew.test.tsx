@@ -13,12 +13,12 @@ afterEach(() => {
 })
 
 describe('WhatsNew', () => {
-  it('présente les 6 nouveautés de la 1.6 et l’avertissement de retour en 1.5', () => {
+  it('présente les 7 nouveautés de la 1.6 et l’avertissement de retour en 1.5', () => {
     render(<WhatsNew />)
     expect(screen.getByRole('dialog', { name: /Quoi de neuf/ })).toBeTruthy()
-    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+    expect(screen.getAllByRole('listitem')).toHaveLength(7)
     const text = document.body.textContent ?? ''
-    for (const word of ['Entrées et sorties', 'Ranger par sens', 'XLR', 'ampli', 'Crown', 'fiches']) expect(text).toContain(word)
+    for (const word of ['Entrées et sorties', 'Ranger par sens', 'XLR', 'ampli', 'Crown', 'Noms des ports', 'fiches']) expect(text).toContain(word)
     expect(text).toContain('ne s’ouvrent plus correctement dans la 1.5')
     expect(text).toContain('.bak')
   })

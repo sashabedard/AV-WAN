@@ -9,6 +9,7 @@ export const whatsNew: Messages['whatsNew'] = {
     { title: 'Analog audio', text: 'XLR, jack, RCA, speakON and binding posts join in, with mic / line and speaker cables.' },
     { title: 'Mixer, amp, speakers, subs, DI', text: 'New templates already oriented, from the mic to the sub, ready to drop on the canvas.' },
     { title: 'Well-known models', text: 'Crown XLS 1502, QSC K12.2 and KS118, Yamaha MG10XU, Radial ProDI, with their real connectors.' },
+    { title: 'Port names', text: 'No more hovering: “Port names” in the legend, or a checkbox per device, shows “MIC1 · XLR” next to each port.' },
     { title: 'Direction in the sheets', text: 'Every connection in the device sheets says whether the port is an input or an output.' }
   ],
   noteTitle: 'Good to know',
