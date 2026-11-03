@@ -5,7 +5,7 @@ import { ic } from '../ic'
 import { dmxThru, range, rj45, simple } from '../ports'
 
 // Sorties DMX d’un nœud : DMX-1, DMX-2… (la colonne Univers s’en sert).
-const dmxOutputs = (count: number) => range('DMX-', 1, count).map((id, i) => simple('dmx', id, `DMX ${i + 1}`))
+const dmxOutputs = (count: number) => range('DMX-', 1, count).map((id, i) => simple('dmx', id, `DMX ${i + 1}`, 'out'))
 
 export const LIGHTING_MODELS: readonly DeviceTemplate[] = [
   // Source : https://chauvetprofessional.com/wp-content/uploads/2018/10/ROGUE_R2X_Spot_UM_Rev6.pdf (manuel du fabricant, rév. 6)
@@ -277,7 +277,7 @@ export const LIGHTING_MODELS: readonly DeviceTemplate[] = [
       rj45('ETH-1'),
       rj45('ETH-2'),
       ...range('OUT', 1, 4).map((id, i) => simple('pixel', id, `OUT ${i + 1}`)),
-      simple('dmx', 'DMX-1', 'DMX 1'),
+      simple('dmx', 'DMX-1', 'DMX 1', 'out'),
       simple('dc', 'DC-IN', 'DC IN')
     ],
     defaults: { vlanId: 50 },
@@ -297,7 +297,7 @@ export const LIGHTING_MODELS: readonly DeviceTemplate[] = [
       rj45('ETH-1'),
       rj45('ETH-2'),
       ...range('OUT', 1, 8).map((id, i) => simple('pixel', id, `OUT ${i + 1} (RJ45)`)),
-      simple('dmx', 'DMX-1', 'DMX 1')
+      simple('dmx', 'DMX-1', 'DMX 1', 'out')
     ],
     defaults: { vlanId: 50 },
     note: { fr: 'Émetteur longue portée : chaque sortie RJ45 alimente un récepteur. Secteur 100–240 V AC ; puissance en watts non publiée.', en: 'Long-range transmitter: each RJ45 output feeds a receiver. 100–240 V AC mains; wattage not published.' }
@@ -312,7 +312,7 @@ export const LIGHTING_MODELS: readonly DeviceTemplate[] = [
     vendor: 'ENTTEC',
     model: 'ENTTEC DMX USB Pro',
     icon: ic('dmx-node'),
-    ports: [simple('usb', 'USB'), simple('dmx', 'DMX-IN', 'DMX IN'), simple('dmx', 'DMX-1', 'DMX 1')],
+    ports: [simple('usb', 'USB'), simple('dmx', 'DMX-IN', 'DMX IN'), simple('dmx', 'DMX-1', 'DMX 1', 'out')],
     powerW: 1.5,
     note: { fr: '≈ 1,5 W (5 V × 300 mA, calculé d’après la fiche). Alimentée par le port USB de l’ordinateur.', en: '≈ 1.5 W (5 V × 300 mA, calculated from the datasheet). Powered by the computer’s USB port.' }
   }

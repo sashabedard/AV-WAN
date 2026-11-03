@@ -174,3 +174,28 @@ describe('modèles audio analogiques nommés', () => {
     expect(shape('radial-prodi')).toEqual(['IN:trs:in', 'THRU:trs:out', 'OUT:xlr:out'])
   })
 })
+
+describe('sorties DMX, fibre et recopies tagués', () => {
+  const port = (t: string, p: string) => TEMPLATES.find((x) => x.id === t)!.ports.find((x) => x.id === p)!
+  const OUTS: Array<[string, string[]]> = [
+    ['lighting-console', ['DMX-A', 'DMX-B']],
+    ['dmx-node', ['DMX-1', 'DMX-2']],
+    ['pixel-controller', ['DMX']],
+    ['enttec-ode-mk3', ['DMX-1', 'DMX-2']],
+    ['luminex-luminode-4', ['DMX-1', 'DMX-2', 'DMX-3', 'DMX-4']],
+    ['dmxking-edmx4-pro', ['DMX-1', 'DMX-2', 'DMX-3', 'DMX-4']],
+    ['advatek-pixlite-a4s-mk3', ['DMX-1']],
+    ['advatek-pixlite-t8s-mk3', ['DMX-1']],
+    ['enttec-dmx-usb-pro', ['DMX-1']],
+    ['novastar-mctrl4k', ['OPT-1', 'OPT-2', 'OPT-3', 'OPT-4']],
+    ['novastar-vx1000', ['OPT-1', 'OPT-2']],
+    ['brompton-tessera-sx40', ['SDI-THRU']],
+    ['brompton-tessera-xd-10g', ['THRU']]
+  ]
+
+  it('les 26 ports sont des sorties', () => {
+    const all = OUTS.flatMap(([t, ids]) => ids.map((id) => `${t}:${id}:${port(t, id).dir}`))
+    expect(all).toHaveLength(26)
+    expect(all.filter((s) => !s.endsWith(':out'))).toEqual([])
+  })
+})
