@@ -59,6 +59,7 @@ export const inspector = {
     dirNone: '—',
     dirIn: 'Entrée',
     dirOut: 'Sortie',
+    portLabels: 'Afficher les noms des ports',
     portFlow: 'Ranger par sens',
     flowOff: 'Non',
     flows: { 'in-left': 'Entrées à gauche', 'in-top': 'Entrées en haut', 'in-right': 'Entrées à droite', 'in-bottom': 'Entrées en bas' },

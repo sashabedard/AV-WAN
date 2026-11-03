@@ -57,3 +57,16 @@ describe('Legend', () => {
     }
   })
 })
+
+describe('Legend — noms des ports', () => {
+  it('le bouton affiche les noms des ports partout, sans historique', async () => {
+    const user = userEvent.setup()
+    render(<Legend />)
+    const toggle = screen.getByRole('button', { name: 'Noms des ports' })
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
+    await user.click(toggle)
+    expect(projectStore.getState().history.present.settings.portLabels).toBe(true)
+    expect(screen.getByRole('button', { name: 'Noms des ports' }).getAttribute('aria-pressed')).toBe('true')
+    expect(projectStore.getState().history.past).toHaveLength(0)
+  })
+})

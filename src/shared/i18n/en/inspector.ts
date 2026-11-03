@@ -59,6 +59,7 @@ export const inspector: Messages['inspector'] = {
     dirNone: '—',
     dirIn: 'Input',
     dirOut: 'Output',
+    portLabels: 'Show port names',
     portFlow: 'Arrange by direction',
     flowOff: 'Off',
     flows: { 'in-left': 'Inputs left', 'in-top': 'Inputs top', 'in-right': 'Inputs right', 'in-bottom': 'Inputs bottom' },

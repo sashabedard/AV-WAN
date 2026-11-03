@@ -129,6 +129,12 @@ export function DeviceForm({ device, project }: { device: Device; project: Proje
         </label>
       )}
       {!isRackDevice(device) && (
+        <label className="field--inline">
+          <input type="checkbox" checked={device.portLabels === true} onChange={(e) => s().updateDevice(device.id, { portLabels: e.target.checked || undefined })} />
+          <span>{t.portLabels}</span>
+        </label>
+      )}
+      {!isRackDevice(device) && (
         <label className="field">
           <span className="field__label">{t.portFlow}</span>
           <select

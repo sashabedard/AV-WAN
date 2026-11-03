@@ -93,6 +93,13 @@
 
 .cord-end { position: absolute; z-index: 9; pointer-events: none; white-space: nowrap; padding: 1px 4px; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); color: var(--ink-2); font: 600 9.5px/1.2 var(--font-mono); }
 .canvas--port .react-flow__handle.port:not(.port--dim) { opacity: 1; }
+/* Noms des ports (légende « Noms des ports » ou case de l'inspecteur) : prises visibles, étiquette hors de la tuile. */
+.dn--ports .react-flow__handle.port:not(.port--dim) { opacity: 1; }
+.port__tag { position: absolute; z-index: 1; padding: 1px 3px; border-radius: 2px; background: var(--paper); color: var(--muted); font: 9px/1 var(--font-mono); white-space: nowrap; pointer-events: none; }
+.port__tag--top, .port__tag--bottom { writing-mode: vertical-rl; }
+.legend__toggle { margin-top: 6px; }
+.legend__check { flex: none; width: 10px; height: 10px; border: 1px solid currentColor; border-radius: 2px; }
+.legend__toggle[aria-pressed='true'] .legend__check { background: currentColor; box-shadow: inset 0 0 0 2px var(--surface); }
 .legend { position: absolute; right: 12px; bottom: 12px; z-index: 5; width: 224px; max-height: 46%; overflow-y: auto; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: 0 6px 18px var(--tile-shadow); color: var(--ink); }
 .legend__title { display: block; margin-bottom: 6px; font: 600 10px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .legend__list { display: grid; gap: 2px; list-style: none; margin: 10px 0 0; padding: 0; }

@@ -3,6 +3,7 @@ export const canvas = {
   legend: {
     label: 'Légende',
     title: 'Couleur',
+    portLabels: 'Noms des ports',
     modeLabel: 'Mode de couleur',
     modes: { vlan: 'VLAN', type: 'Type', port: 'Port' },
     highlightVlan: (p: { id: number }) => `Mettre en évidence le VLAN ${p.id}`,

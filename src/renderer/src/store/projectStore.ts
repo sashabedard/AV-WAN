@@ -33,7 +33,7 @@ export function sameSelection(a: Selection, b: Selection): boolean {
   const eq = (x: readonly string[] = [], y: readonly string[] = []): boolean => x.length === y.length && x.every((v, i) => v === y[i])
   return eq(a.deviceIds, b.deviceIds) && eq(a.linkIds, b.linkIds) && eq(a.zoneIds, b.zoneIds) && eq(a.rackIds, b.rackIds) && eq(a.vmIds, b.vmIds)
 }
-export type DevicePatch = Partial<Pick<Device, 'name' | 'model' | 'hostname' | 'note' | 'portSide' | 'portSides' | 'portFlow' | 'specs' | 'powerW' | 'dmx' | 'psu' | 'ledStrip'>>
+export type DevicePatch = Partial<Pick<Device, 'name' | 'model' | 'hostname' | 'note' | 'portSide' | 'portSides' | 'portFlow' | 'portLabels' | 'specs' | 'powerW' | 'dmx' | 'psu' | 'ledStrip'>>
 export type LinkPatch = Partial<Pick<Link, 'cableId' | 'medium' | 'lengthM' | 'jacketColor' | 'wifi' | 'note' | 'elbow'>>
 export type MetaPatch = Partial<Project['meta']>
 export type ZonePatch = Partial<Pick<Zone, 'name' | 'color' | 'ownPdfPage'>>
@@ -108,6 +108,7 @@ export interface ProjectState {
   updateMeta(patch: MetaPatch): void
   setMainsVoltage(voltage: MainsVoltage): void
   setColorMode(mode: Project['settings']['colorMode']): void
+  setPortLabels(on: boolean): void
   setPageFormat(format: Project['settings']['pageFormat']): void
   setSelection(selection: Selection): void
   undo(): void
@@ -486,6 +487,15 @@ export function createProjectStore(initial: Project = createProject(undefined, c
         if (p.settings.colorMode === mode) return
         const present = { ...p, settings: { ...p.settings, colorMode: mode } }
         // Fichier en lecture seule : l'affichage ne compte pas comme une modification (rien ne peut être enregistré).
+        set(get().readOnly ? { history: { ...history, present }, savedRef: present } : { history: { ...history, present } })
+      },
+      // Noms des ports : réglage d'affichage, comme le mode de couleur (pas d'historique).
+      setPortLabels: (on) => {
+        const { history } = get()
+        const p = history.present
+        if ((p.settings.portLabels ?? false) === on) return
+        const { portLabels: _old, ...rest } = p.settings
+        const present = { ...p, settings: on ? { ...rest, portLabels: true } : rest }
         set(get().readOnly ? { history: { ...history, present }, savedRef: present } : { history: { ...history, present } })
       },
       // Format du PDF : enregistré dans le fichier, jamais une entrée d'historique (décision 8).

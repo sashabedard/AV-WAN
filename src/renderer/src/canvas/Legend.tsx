@@ -25,6 +25,15 @@ export function Legend() {
     <div className="legend nodrag nopan" aria-label={m.canvas.legend.label}>
       <span className="legend__title">{m.canvas.legend.title}</span>
       <Segmented ariaLabel={m.canvas.legend.modeLabel} options={colorModes} value={mode} onChange={(m) => projectStore.getState().setColorMode(m)} />
+      <button
+        type="button"
+        className="legend__item legend__toggle"
+        aria-pressed={project.settings.portLabels === true}
+        onClick={() => projectStore.getState().setPortLabels(project.settings.portLabels !== true)}
+      >
+        <span className="legend__check" aria-hidden="true" />
+        {m.canvas.legend.portLabels}
+      </button>
       {mode === 'vlan' && (
         <ul className="legend__list">
           {project.vlans.map((v) => (

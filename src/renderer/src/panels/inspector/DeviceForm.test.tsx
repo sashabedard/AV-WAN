@@ -119,3 +119,15 @@ describe('DeviceForm — ranger par sens', () => {
     expect(screen.queryByLabelText('Ranger par sens')).toBeNull()
   })
 })
+
+describe('DeviceForm — afficher les ports', () => {
+  it('la case règle portLabels, la décocher le retire', async () => {
+    const user = userEvent.setup()
+    render(<Inspector />)
+    const cam = () => projectStore.getState().history.present.devices.find((d) => d.id === 'cam1')!
+    await user.click(screen.getByRole('checkbox', { name: 'Afficher les noms des ports' }))
+    expect(cam().portLabels).toBe(true)
+    await user.click(screen.getByRole('checkbox', { name: 'Afficher les noms des ports' }))
+    expect(cam().portLabels).toBeUndefined()
+  })
+})

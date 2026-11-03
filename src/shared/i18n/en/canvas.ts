@@ -4,6 +4,7 @@ export const canvas: Messages['canvas'] = {
   legend: {
     label: 'Legend',
     title: 'Color',
+    portLabels: 'Port names',
     modeLabel: 'Color mode',
     modes: { vlan: 'VLAN', type: 'Type', port: 'Port' },
     highlightVlan: (p) => `Highlight VLAN ${p.id}`,

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
+import { act } from 'react'
 import { ReactFlowProvider, type NodeProps } from '@xyflow/react'
 import { DeviceNode } from './DeviceNode'
 import { projectStore } from '../store/projectStore'
@@ -50,5 +51,33 @@ describe('DeviceNode : sens des ports', () => {
 
   it('un port sans sens reste carré', () => {
     expect(handle(renderMixer().container, 'NET').className).not.toContain('port--tri')
+  })
+})
+
+describe('DeviceNode : noms des ports', () => {
+  const tags = (c: HTMLElement): string[] => [...c.querySelectorAll('.port__tag')].map((t) => t.textContent ?? '')
+  const renderWith = (device: Device) => {
+    const sides = { MIC1: 'left', 'MAIN-L': 'right', NET: 'bottom' }
+    const props = { id: 'mix', selected: false, data: { device, template: undefined, sides, ports: {}, vlans: [], line2: '', vms: [] } } as unknown as NodeProps<DeviceFlowNode>
+    return render(
+      <ReactFlowProvider>
+        <DeviceNode {...props} />
+      </ReactFlowProvider>
+    ).container
+  }
+
+  it('éteint : aucune étiquette', () => {
+    expect(tags(renderWith(mixer))).toEqual([])
+  })
+
+  it('par appareil : nom et type de chaque port', () => {
+    expect(tags(renderWith({ ...mixer, portLabels: true })).sort()).toEqual(['MAIN L · XLR', 'MIC1 · XLR', 'NET · RJ45'])
+  })
+
+  it('global : toutes les tuiles', () => {
+    act(() => projectStore.getState().setPortLabels(true))
+    const c = renderWith(mixer)
+    expect(tags(c)).toHaveLength(3)
+    expect(c.querySelector('.dn')!.classList.contains('dn--ports')).toBe(true)
   })
 })

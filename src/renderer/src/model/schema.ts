@@ -153,6 +153,8 @@ export const DeviceSchema = z.object({
   onboardName: z.string().optional(),
   portSides: z.partialRecord(SideGroupSchema, PortSideSchema).optional(),
   portFlow: PortFlowSchema.optional(),
+  // Noms des ports affichés sur cette tuile, même sans le réglage global.
+  portLabels: z.boolean().optional(),
   specs: HardwareSchema.optional(),
   hostname: z.string().optional(),
   note: z.string().optional(),
@@ -253,7 +255,9 @@ export const ProjectSchema = z.object({
     pageFormat: z.enum(['na', 'iso']),
     cableIdPrefix: z.string(),
     snapToGrid: z.boolean(),
-    mainsVoltage: z.union([z.literal(120), z.literal(230)]).optional()
+    mainsVoltage: z.union([z.literal(120), z.literal(230)]).optional(),
+    // Noms des ports affichés sur toutes les tuiles (sinon au survol seulement).
+    portLabels: z.boolean().optional()
   }),
   vlans: z.array(VlanSchema),
   devices: z.array(DeviceSchema),
