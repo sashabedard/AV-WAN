@@ -1,4 +1,4 @@
-import type { Connector, Device, Link, PortDef, Project, Side, SideGroup, Vm } from './types'
+import type { Connector, Device, Link, PortDef, PortDir, PortFlow, Project, Side, SideGroup, Vm } from './types'
 import { isPatchPanel, isRackDevice } from './rules'
 
 export interface NodeSize {
@@ -11,7 +11,7 @@ export type SizeOf = (device: Device) => NodeSize
 // (nodeGeometry.ts, switchFacade.ts) ; ces formules en sont la copie, sans dépendre du canvas.
 export function estimateNodeSize(device: Device, vms: readonly Vm[] = []): NodeSize {
   if (!isRackDevice(device)) {
-    const base = device.portSides ? sidedBox(staticSideCounts(device)) : { w: Math.max(176, 24 + device.ports.length * 18), h: 58 }
+    const base = device.portSides || device.portFlow ? sidedBox(staticSideCounts(device)) : { w: Math.max(176, 24 + device.ports.length * 18), h: 58 }
     return withVms(base, vms)
   }
   const rj = device.ports.filter((p) => p.connector === 'rj45')
@@ -33,14 +33,25 @@ const GROUP: Record<Connector, SideGroup> = {
 }
 export const groupOfConnector = (c: Connector): SideGroup => GROUP[c]
 
+// Rangement par sens : côté des entrées, des sorties, et côté libre (perpendiculaire au flux) des ports sans sens.
+const FLOW: Record<PortFlow, Record<PortDir | 'free', Side>> = {
+  'in-left': { in: 'left', out: 'right', free: 'bottom' },
+  'in-right': { in: 'right', out: 'left', free: 'bottom' },
+  'in-top': { in: 'top', out: 'bottom', free: 'right' },
+  'in-bottom': { in: 'bottom', out: 'top', free: 'right' }
+}
+export const flowSides = (flow: PortFlow): Record<PortDir | 'free', Side> => FLOW[flow]
+
 // Nombre de prises par côté sans regarder les câbles : un groupe « auto » (ou absent) suit le côté par défaut,
 // lui-même « en bas » s'il est automatique. Sert aux tailles (centres, zones), pas au rendu des prises.
 export function staticSideCounts(device: Device): Record<Side, number> {
   const fallback: Side = device.portSide === 'auto' ? 'bottom' : device.portSide
   const counts: Record<Side, number> = { top: 0, bottom: 0, left: 0, right: 0 }
+  const flow = device.portFlow && FLOW[device.portFlow]
   for (const p of device.ports) {
     const set = device.portSides?.[GROUP[p.connector]]
-    counts[set && set !== 'auto' ? set : fallback]++
+    if (flow && p.dir) counts[flow[p.dir]]++
+    else counts[set && set !== 'auto' ? set : flow ? flow.free : fallback]++
   }
   return counts
 }

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Device, PortDef, Project } from './types'
 import { createProject } from './project'
-import { SIDE_GROUPS, resolvePortSides, sideGroupOf, sideLayout } from './sides'
+import { SIDE_GROUPS, flowSides, resolvePortSides, sideGroupOf, sideLayout } from './sides'
+import { estimateNodeSize, staticSideCounts } from './layout'
+import { nodeSize } from '../canvas/nodeGeometry'
 
 const ports = (prefix: string, connector: PortDef['connector'], n: number): PortDef[] =>
   Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i + 1}`, label: `${prefix} ${i + 1}`, connector }))
@@ -69,5 +71,57 @@ describe('groupe audio', () => {
     expect(sideGroupOf('speakon')).toBe('audio')
     expect(sideGroupOf('xlr')).toBe('audio')
     expect(SIDE_GROUPS.at(-1)).toBe('audio')
+  })
+})
+
+describe('rangement par sens', () => {
+  const dirPorts = (prefix: string, connector: PortDef['connector'], n: number, dir?: 'in' | 'out'): PortDef[] =>
+    ports(prefix, connector, n).map((p) => (dir ? { ...p, dir } : p))
+  const console_ = (over: Partial<Device> = {}): Device =>
+    server({ ports: [...dirPorts('MIC', 'xlr', 8, 'in'), ...dirPorts('OUT', 'xlr', 4, 'out'), { id: 'NET', label: 'NET', connector: 'rj45' }], ...over })
+
+  it('flowSides : les 4 orientations', () => {
+    expect(flowSides('in-left')).toEqual({ in: 'left', out: 'right', free: 'bottom' })
+    expect(flowSides('in-right')).toEqual({ in: 'right', out: 'left', free: 'bottom' })
+    expect(flowSides('in-top')).toEqual({ in: 'top', out: 'bottom', free: 'right' })
+    expect(flowSides('in-bottom')).toEqual({ in: 'bottom', out: 'top', free: 'right' })
+  })
+
+  it('in-left : entrées à gauche, sorties à droite, réseau en bas', () => {
+    const d = console_({ portFlow: 'in-left' })
+    const s = resolvePortSides(project([d]), d)
+    expect([s['MIC1'], s['OUT1'], s['NET']]).toEqual(['left', 'right', 'bottom'])
+  })
+
+  it('in-top : le port sans sens va à droite', () => {
+    const d = console_({ portFlow: 'in-top' })
+    expect(resolvePortSides(project([d]), d)['NET']).toBe('right')
+  })
+
+  it('le sens passe avant le côté du groupe ; le port sans sens garde le côté de son groupe', () => {
+    const d = console_({ portFlow: 'in-left', portSides: { audio: 'top', reseau: 'left' } })
+    const s = resolvePortSides(project([d]), d)
+    expect([s['MIC1'], s['OUT1'], s['NET']]).toEqual(['left', 'right', 'left'])
+  })
+
+  it('aucun port orienté : tout va sur le côté libre', () => {
+    const d = server({ ports: ports('ETH', 'rj45', 4), portFlow: 'in-left' })
+    expect(Object.values(resolvePortSides(project([d]), d))).toEqual(['bottom', 'bottom', 'bottom', 'bottom'])
+  })
+
+  it('sideLayout groupe par type dès que portFlow est réglé', () => {
+    const d = server({ ports: [{ id: 'A', label: 'A', connector: 'rj45' }, { id: 'B', label: 'B', connector: 'usb' }, { id: 'C', label: 'C', connector: 'rj45' }], portFlow: 'in-left' })
+    expect(sideLayout(d, resolvePortSides(project([d]), d)).bottom.map((p) => p.id)).toEqual(['A', 'C', 'B'])
+  })
+
+  it('staticSideCounts suit le même rangement', () => {
+    expect(staticSideCounts(console_({ portFlow: 'in-left' }))).toEqual({ left: 8, right: 4, bottom: 1, top: 0 })
+    expect(staticSideCounts(console_({ portFlow: 'in-left', portSides: { reseau: 'top' } }))).toEqual({ left: 8, right: 4, bottom: 0, top: 1 })
+  })
+
+  it('la taille estimée égale la taille du canvas', () => {
+    const d = console_({ portFlow: 'in-left' })
+    expect(estimateNodeSize(d)).toEqual(nodeSize(d))
+    expect(nodeSize(d).h).toBe(16 + 8 * 18)
   })
 })

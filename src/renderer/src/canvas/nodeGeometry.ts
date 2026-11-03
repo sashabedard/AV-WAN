@@ -44,7 +44,7 @@ function withVms(box: NodeSize, vms: readonly Vm[]): NodeSize {
 
 // Taille exacte d'un nœud à l'écran (tuile d'appareil ou façade de rack).
 export function nodeSize(device: Device, vms: readonly Vm[] = []): NodeSize {
-  if (!isRackDevice(device)) return withVms(device.portSides ? sidedBox(staticSideCounts(device)) : { w: deviceNodeWidth(device.ports.length), h: DEVICE_NODE_HEIGHT }, vms)
+  if (!isRackDevice(device)) return withVms(device.portSides || device.portFlow ? sidedBox(staticSideCounts(device)) : { w: deviceNodeWidth(device.ports.length), h: DEVICE_NODE_HEIGHT }, vms)
   const facade = switchFacade(device.ports, { patchPanel: isPatchPanel(device) })
   return { w: facade.width, h: facade.height }
 }
@@ -61,7 +61,7 @@ export function deviceNodeBox(device: Device, sides: Record<string, Side>, vms: 
 
 // Hauteur de la tuile sans VMs : les tuiles de VM commencent sous cette hauteur, après la ligne matériel.
 export function baseBox(device: Device, sides: Record<string, Side>): NodeSize {
-  if (!device.portSides) return { w: deviceNodeWidth(device.ports.length), h: DEVICE_NODE_HEIGHT }
+  if (!device.portSides && !device.portFlow) return { w: deviceNodeWidth(device.ports.length), h: DEVICE_NODE_HEIGHT }
   const c: Record<Side, number> = { top: 0, bottom: 0, left: 0, right: 0 }
   for (const p of device.ports) c[sides[p.id] ?? 'bottom']++
   return {
