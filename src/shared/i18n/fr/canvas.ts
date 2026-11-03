@@ -24,6 +24,8 @@ export const canvas = {
     ipUnset: 'IP non définie',
     fixed: 'FIXE',
     dhcp: 'DHCP',
+    dirIn: 'Entrée',
+    dirOut: 'Sortie',
     poweredBy: (p: { label: string }) => `alimenté ${p.label}`,
     deviceNameLabel: 'Nom de l’appareil',
     zoneNameLabel: 'Nom de la zone',

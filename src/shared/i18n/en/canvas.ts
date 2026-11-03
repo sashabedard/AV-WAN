@@ -25,6 +25,8 @@ export const canvas: Messages['canvas'] = {
     ipUnset: 'IP not set',
     fixed: 'FIXED',
     dhcp: 'DHCP',
+    dirIn: 'Input',
+    dirOut: 'Output',
     poweredBy: (p) => `powered by ${p.label}`,
     deviceNameLabel: 'Device name',
     zoneNameLabel: 'Zone name',

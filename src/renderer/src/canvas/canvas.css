@@ -35,6 +35,15 @@
 .react-flow__handle.port--compatible,
 .react-flow__handle.port--origin { opacity: 1; }
 .react-flow__handle.port--linked { background: var(--plug); border-color: var(--plug); }
+/* Port orienté (entrée / sortie) : triangle pointé dans le sens du signal, même encombrement que le carré. */
+.react-flow__handle.port--tri { border-radius: 0; border-color: transparent; background: var(--muted); }
+.react-flow__handle.port--tri.port--linked { background: var(--plug); }
+/* clip-path rogne le halo (box-shadow) : un triangle compatible se colore à la place. */
+.react-flow__handle.port--tri.port--compatible { background: var(--accent); }
+.react-flow__handle.port--tri-right { clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.react-flow__handle.port--tri-left { clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+.react-flow__handle.port--tri-top { clip-path: polygon(0 100%, 50% 0, 100% 100%); }
+.react-flow__handle.port--tri-bottom { clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .react-flow__handle.port--compatible { box-shadow: 0 0 0 2px var(--accent); }
 .react-flow__handle.port--dim { opacity: 0.12; }
 

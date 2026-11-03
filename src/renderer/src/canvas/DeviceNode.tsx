@@ -15,6 +15,7 @@ import { TAPE_TOP_MAX_WIDTH, VM_HEADER_H, baseBox, deviceNodeBox, devicePortOffs
 import { VmTile } from './VmTile'
 import { hardwareLine } from './canvasHelpers'
 import { sideLayout } from '../model/sides'
+import { portPointing } from './portShape'
 
 const POSITION: Record<Side, Position> = { top: Position.Top, bottom: Position.Bottom, left: Position.Left, right: Position.Right }
 
@@ -92,9 +93,9 @@ function DeviceNodeImpl({ id, data, selected }: NodeProps<DeviceFlowNode>) {
               id={p.id}
               type="source"
               position={POSITION[side]}
-              className={`port port--${kind}${info ? ' port--linked' : ''}${state ? ` port--${state}` : ''}`}
+              className={`port port--${kind}${p.dir ? ` port--tri port--tri-${portPointing(side, p.dir)}` : ''}${info ? ' port--linked' : ''}${state ? ` port--${state}` : ''}`}
               style={style}
-              title={`${p.label} · ${p.connector.toUpperCase()}${p.poeIn ? ` · ${m.canvas.tile.poweredBy({ label: POE_LABELS[p.poeIn] })}` : ''}`}
+              title={`${p.label} · ${p.connector.toUpperCase()}${p.dir ? ` · ${p.dir === 'in' ? m.canvas.tile.dirIn : m.canvas.tile.dirOut}` : ''}${p.poeIn ? ` · ${m.canvas.tile.poweredBy({ label: POE_LABELS[p.poeIn] })}` : ''}`}
             />
           )
         })
