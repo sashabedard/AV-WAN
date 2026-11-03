@@ -15,7 +15,7 @@ const BASE_TEMPLATES: readonly DeviceTemplate[] = [
   { id: 'ap', category: 'reseau', name: { fr: "Point d'accès Wi-Fi", en: "Wi-Fi access point" }, code: 'AP', icon: ic('ap'), ports: [rj45('ETH', { speedMbps: 2500, poeIn: 'at', poeDrawW: 21 }), wifi()], defaults: { vlanId: 10 } },
   // PoE passif 24/48 V non modélisé (amendement 3) : pas de consommation affichée.
   { id: 'ptp-bridge', category: 'reseau', name: { fr: 'Pont sans fil point à point', en: 'Point-to-point wireless bridge' }, code: 'PTP', icon: ic('ptp'), ports: [rj45('ETH'), { ...wifi(), id: 'AIR', label: { fr: 'Liaison radio', en: 'Radio link' } }] },
-  { id: 'poe-injector', category: 'reseau', name: { fr: 'Injecteur PoE', en: 'PoE injector' }, code: 'INJ', icon: ic('injector'), ports: [rj45('IN', { label: 'DATA IN' }), rj45('OUT', { label: 'PoE OUT', poeOut: 'at' })] },
+  { id: 'poe-injector', category: 'reseau', name: { fr: 'Injecteur PoE', en: 'PoE injector' }, code: 'INJ', icon: ic('injector'), ports: [rj45('IN', { label: 'DATA IN', dir: 'in' }), rj45('OUT', { label: 'PoE OUT', poeOut: 'at', dir: 'out' })] },
   { id: 'media-converter', category: 'reseau', name: { fr: 'Convertisseur de média', en: 'Media converter' }, code: 'MC', icon: ic('converter'), ports: [rj45('ETH'), sfp('SFP')] },
   { id: 'patch-panel-24', category: 'reseau', name: { fr: 'Panneau de brassage 24', en: 'Patch panel 24' }, code: 'PP', icon: ic('patch-panel'), ports: patchPanelPorts(24) },
   // Ordinateurs
@@ -30,6 +30,16 @@ const BASE_TEMPLATES: readonly DeviceTemplate[] = [
   { id: 'dante-pcie', category: 'audio', name: { fr: 'Carte Dante PCIe', en: 'Dante PCIe card' }, code: 'DNT', icon: ic('dante-card'), ports: [rj45('PRI', { label: { fr: 'Primaire', en: 'Primary' } }), rj45('SEC', { label: { fr: 'Secondaire', en: 'Secondary' } })], defaults: { vlanId: 30 } },
   { id: 'dante-console', category: 'audio', name: { fr: 'Interface / console Dante', en: 'Dante interface / console' }, code: 'DNT', icon: ic('audio-console'), ports: [rj45('PRI', { label: { fr: 'Primaire', en: 'Primary' } }), rj45('SEC', { label: { fr: 'Secondaire', en: 'Secondary' } })], defaults: { vlanId: 30 } },
   { id: 'dante-speaker', category: 'audio', name: { fr: 'Haut-parleur Dante PoE', en: 'Dante PoE speaker' }, code: 'SPK', icon: ic('speaker'), ports: [rj45('ETH', { poeIn: 'at', poeDrawW: 25 })], defaults: { vlanId: 30 } },
+  // Audio analogique générique (spec sens-ports-audio) : sens tagué, puissances non renseignées (pas de fiche).
+  { id: 'mic', category: 'audio', name: { fr: 'Micro', en: 'Microphone' }, code: 'MIC', icon: ic('mic'), ports: [simple('xlr', 'OUT')] },
+  { id: 'analog-console', category: 'audio', name: { fr: 'Console analogique', en: 'Analog mixer' }, code: 'MIX', icon: ic('audio-console'), ports: [...range('MIC', 1, 8).map((id) => simple('xlr', id, id, 'in')), simple('xlr', 'MAIN-L', 'MAIN L', 'out'), simple('xlr', 'MAIN-R', 'MAIN R', 'out'), simple('xlr', 'AUX1', 'AUX1', 'out'), simple('xlr', 'AUX2', 'AUX2', 'out')] },
+  { id: 'power-amp-2ch', category: 'audio', name: { fr: 'Ampli de puissance 2 canaux', en: '2-channel power amplifier' }, code: 'AMP', icon: ic('amplifier'), ports: [simple('xlr', 'IN-A', 'IN A'), simple('xlr', 'IN-B', 'IN B'), simple('speakon', 'OUT-A', 'OUT A'), simple('speakon', 'OUT-B', 'OUT B')] },
+  { id: 'passive-speaker', category: 'audio', name: { fr: 'HP passif', en: 'Passive speaker' }, code: 'SPK', icon: ic('speaker'), ports: [simple('speakon', 'IN'), simple('speakon', 'THRU', 'THRU', 'out')] },
+  { id: 'active-speaker', category: 'audio', name: { fr: 'HP actif', en: 'Active speaker' }, code: 'SPK', icon: ic('speaker'), ports: [simple('xlr', 'IN'), simple('xlr', 'THRU', 'THRU', 'out'), simple('dc', 'DC-IN', 'DC IN')] },
+  { id: 'passive-sub', category: 'audio', name: { fr: 'Sub passif', en: 'Passive subwoofer' }, code: 'SUB', icon: ic('speaker'), ports: [simple('speakon', 'IN'), simple('speakon', 'THRU', 'THRU', 'out')] },
+  { id: 'active-sub', category: 'audio', name: { fr: 'Sub actif', en: 'Active subwoofer' }, code: 'SUB', icon: ic('speaker'), ports: [simple('xlr', 'IN-L', 'IN L'), simple('xlr', 'IN-R', 'IN R'), simple('xlr', 'THRU-L', 'THRU L', 'out'), simple('xlr', 'THRU-R', 'THRU R', 'out'), simple('dc', 'DC-IN', 'DC IN')] },
+  { id: 'di-box', category: 'audio', name: { fr: 'DI', en: 'DI box' }, code: 'DI', icon: ic('stagebox'), ports: [simple('trs', 'IN'), simple('xlr', 'OUT')] },
+  { id: 'audio-source', category: 'audio', name: { fr: 'Source audio (lecteur, PC)', en: 'Audio source (player, PC)' }, code: 'SRC', icon: ic('media-server'), ports: [simple('rca', 'OUT-L', 'OUT L'), simple('rca', 'OUT-R', 'OUT R')] },
   // Vidéo
   { id: 'ptz-ndi', category: 'video', name: { fr: 'Caméra PTZ NDI', en: 'NDI PTZ camera' }, code: 'CAM', icon: ic('ptz'), ports: [rj45('ETH', { poeIn: 'at', poeDrawW: 25 }), simple('hdmi', 'HDMI'), simple('sdi', 'SDI')], defaults: { vlanId: 40 } },
   { id: 'ip-camera', category: 'video', name: { fr: 'Caméra IP', en: 'IP camera' }, code: 'CAM', icon: ic('camera'), ports: [rj45('ETH', { poeIn: 'af', poeDrawW: 7 })], defaults: { vlanId: 70 } },

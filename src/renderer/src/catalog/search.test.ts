@@ -83,3 +83,11 @@ describe('searchTemplates', () => {
     expect(ids('lighting').length).toBeGreaterThan(0)
   })
 })
+
+describe('recherche : audio analogique', () => {
+  it('trouve l’ampli, les gabarits XLR et les HP', () => {
+    expect(searchTemplates('ampli').map((t) => t.id)).toContain('power-amp-2ch')
+    expect(searchTemplates('XLR').map((t) => t.id)).toContain('analog-console')
+    expect(searchTemplates('speaker').map((t) => t.id)).toContain('passive-speaker')
+  })
+})

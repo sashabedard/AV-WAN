@@ -12,7 +12,7 @@ import { DeviceTemplateSchema } from '../model/schema'
 describe('TEMPLATES', () => {
   it('a des identifiants uniques, des gabarits valides et des icônes connues', () => {
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length)
-    expect(TEMPLATES.length).toBe(97)
+    expect(TEMPLATES.length).toBe(106)
     for (const t of TEMPLATES) {
       const asStored = { ...t, name: templateText(t.name, 'fr'), ports: t.ports.map((p) => ({ ...p, label: templateText(p.label, 'fr') })), ...(t.note !== undefined ? { note: templateText(t.note, 'fr') } : {}) }
       expect(DeviceTemplateSchema.safeParse(asStored).success, t.id).toBe(true)
@@ -110,5 +110,40 @@ describe('getTemplate', () => {
     const led = TEMPLATES.find((t) => t.id === 'led-strip')!
     expect(led.ports.map((p) => [p.id, p.connector])).toEqual([['IN', 'pixel'], ['DC-IN', 'dc']])
     expect(led.ledStrip).toMatchObject({ type: 'ws2812b', volts: 5, pxPerM: 60, lengthM: 5 })
+  })
+})
+
+describe('audio analogique et sens des ports', () => {
+  const t = (id: string) => TEMPLATES.find((x) => x.id === id)!
+  const shape = (id: string) => t(id).ports.map((p) => `${p.id}:${p.connector}:${p.dir ?? '-'}`)
+
+  it('les 9 gabarits génériques, avec connecteurs et sens', () => {
+    expect(shape('mic')).toEqual(['OUT:xlr:out'])
+    expect(shape('analog-console')).toEqual([
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `MIC${i}:xlr:in`), 'MAIN-L:xlr:out', 'MAIN-R:xlr:out', 'AUX1:xlr:out', 'AUX2:xlr:out'
+    ])
+    expect(shape('power-amp-2ch')).toEqual(['IN-A:xlr:in', 'IN-B:xlr:in', 'OUT-A:speakon:out', 'OUT-B:speakon:out'])
+    expect(shape('passive-speaker')).toEqual(['IN:speakon:in', 'THRU:speakon:out'])
+    expect(shape('active-speaker')).toEqual(['IN:xlr:in', 'THRU:xlr:out', 'DC-IN:dc:in'])
+    expect(shape('passive-sub')).toEqual(['IN:speakon:in', 'THRU:speakon:out'])
+    expect(shape('active-sub')).toEqual(['IN-L:xlr:in', 'IN-R:xlr:in', 'THRU-L:xlr:out', 'THRU-R:xlr:out', 'DC-IN:dc:in'])
+    expect(shape('di-box')).toEqual(['IN:trs:in', 'OUT:xlr:out'])
+    expect(shape('audio-source')).toEqual(['OUT-L:rca:out', 'OUT-R:rca:out'])
+    for (const id of ['mic', 'analog-console', 'power-amp-2ch', 'passive-speaker', 'active-speaker', 'passive-sub', 'active-sub', 'di-box', 'audio-source']) {
+      expect(t(id).category).toBe('audio')
+    }
+  })
+
+  it('le catalogue existant est tagué', () => {
+    expect(shape('dmx-fixture')).toEqual(['DMX-IN:dmx:in', 'DMX-OUT:dmx:out'])
+    expect(shape('poe-injector')).toEqual(['IN:rj45:in', 'OUT:rj45:out'])
+    expect(shape('led-strip')).toEqual(['IN:pixel:in', 'DC-IN:dc:in'])
+    expect(t('pixel-controller').ports.filter((p) => p.id.startsWith('OUT')).every((p) => p.dir === 'out')).toBe(true)
+  })
+
+  it('aucun port réseau orienté, sauf l’injecteur PoE', () => {
+    const net = new Set(['rj45', 'sfp', 'sfp+', 'wifi'])
+    const oriented = TEMPLATES.filter((x) => x.id !== 'poe-injector').flatMap((x) => x.ports.filter((p) => net.has(p.connector) && p.dir).map((p) => `${x.id}:${p.id}`))
+    expect(oriented).toEqual([])
   })
 })

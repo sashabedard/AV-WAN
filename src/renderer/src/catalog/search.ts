@@ -8,6 +8,15 @@ import { TEMPLATES } from './templates'
 // Marques, logiciels et synonymes : on cherche un appareil comme on en parle en régie.
 const KEYWORDS: Readonly<Record<'fr' | 'en', Readonly<Record<string, string>>>> = {
   fr: {
+    mic: 'micro xlr chant',
+    'analog-console': 'table mixage mixer xlr analogique',
+    'power-amp-2ch': 'ampli amplificateur speakon puissance',
+    'passive-speaker': 'enceinte haut-parleur speaker speakon',
+    'active-speaker': 'enceinte amplifiee haut-parleur speaker xlr',
+    'passive-sub': 'caisson basses subwoofer speakon',
+    'active-sub': 'caisson basses subwoofer amplifie xlr',
+    'di-box': 'boitier direct jack xlr',
+    'audio-source': 'lecteur ordinateur rca',
     switch: 'commutateur unifi poe',
     gateway: 'routeur router udm wan',
     ap: 'wifi borne antenne unifi',
@@ -63,6 +72,15 @@ const KEYWORDS: Readonly<Record<'fr' | 'en', Readonly<Record<string, string>>>> 
     'disguise-vx-4': 'vx4'
   },
   en: {
+    mic: 'microphone xlr vocal',
+    'analog-console': 'mixing desk mixer xlr analog',
+    'power-amp-2ch': 'amp amplifier speakon power',
+    'passive-speaker': 'loudspeaker speaker speakon',
+    'active-speaker': 'powered loudspeaker speaker xlr',
+    'passive-sub': 'subwoofer bass speakon',
+    'active-sub': 'powered subwoofer bass xlr',
+    'di-box': 'direct box jack xlr',
+    'audio-source': 'player computer rca',
     switch: 'switch unifi poe managed',
     gateway: 'gateway router udm wan firewall',
     ap: 'access point wifi antenna unifi',
