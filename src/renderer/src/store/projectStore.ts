@@ -132,10 +132,11 @@ export function linksOnRemovedPorts(project: Project, deviceId: string, spec: Sw
 // ⌘Z ne revient pas sur l'affichage : on garde le mode de couleur et le format du PDF courants.
 export function keepViewSettings(before: History<Project>, after: History<Project>): History<Project> {
   if (after === before) return after
-  const { colorMode, pageFormat } = before.present.settings
+  const { colorMode, pageFormat, portLabels } = before.present.settings
   const s = after.present.settings
-  if (s.colorMode === colorMode && s.pageFormat === pageFormat) return after
-  return { ...after, present: { ...after.present, settings: { ...s, colorMode, pageFormat } } }
+  if (s.colorMode === colorMode && s.pageFormat === pageFormat && s.portLabels === portLabels) return after
+  const { portLabels: _old, ...rest } = s
+  return { ...after, present: { ...after.present, settings: { ...rest, colorMode, pageFormat, ...(portLabels ? { portLabels } : {}) } } }
 }
 
 export function createProjectStore(initial: Project = createProject(undefined, currentLang())): StoreApi<ProjectState> {

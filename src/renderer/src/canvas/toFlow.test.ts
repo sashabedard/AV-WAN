@@ -5,6 +5,7 @@ import { createDevice, createProject } from '../model/project'
 import { vlanPreset } from '../catalog/vlanPresets'
 import type { Project } from '../model/types'
 import { switchFacade } from './switchFacade'
+import { portTagClearance } from './portShape'
 import { NEUTRAL } from './cordStyle'
 import { analyzeLinks, cordTag, createFlowCache, toFlowEdges, toFlowNodes, toFlowZones } from './toFlow'
 
@@ -172,5 +173,24 @@ describe('toFlowZones', () => {
     expect(toFlowZones({ ...p, meta: { ...p.meta, title: 'Autre' } }, cache)[0]).toBe(node)
     expect(toFlowZones({ ...p, zones: [] }, cache)).toEqual([])
     expect(cache.zones.size).toBe(0)
+  })
+})
+
+describe('noms des ports : le câble sort au-delà de l’étiquette', () => {
+  const edgeOf = (p: Project) => toFlowEdges(p, analyzeLinks(p, 'dark', 'fr'), createFlowCache(), messages('fr'))[0]!
+  it('tuile avec noms : la sortie compte la longueur de « ETH · RJ45 » ; façade de switch inchangée', () => {
+    const p = sampleProject()
+    const off = edgeOf(p).data!.exits
+    const on = { ...p, settings: { ...p.settings, portLabels: true } }
+    const exits = edgeOf(on).data!.exits
+    expect(exits[0]).toBe(off[0])
+    expect(exits[1]).toBe(portTagClearance('ETH · RJ45'))
+    expect(exits[1]).toBeGreaterThan(50)
+  })
+
+  it('le réglage par appareil suffit', () => {
+    const p = sampleProject()
+    p.devices.find((d) => d.id === 'cam1')!.portLabels = true
+    expect(edgeOf(p).data!.exits[1]).toBe(portTagClearance('ETH · RJ45'))
   })
 })

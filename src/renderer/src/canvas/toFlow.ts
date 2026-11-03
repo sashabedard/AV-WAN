@@ -1,4 +1,5 @@
 import type { Messages } from '../../../shared/i18n/messages'
+import { portTagClearance, portTagText, showsPortLabels } from './portShape'
 import type { Edge, Node } from '@xyflow/react'
 import type { Device, DeviceTemplate, Link, PortRef, Project, Side, Vm, Zone } from '../model/types'
 import { getTemplate } from '../catalog'
@@ -174,7 +175,11 @@ export function toFlowEdges(project: Project, analysis: LinkAnalysis, cache: Flo
     const portLabels: [string, string] = [label(link.a), label(link.b)]
     const vlans = analysis.linkVlans.get(link.id) ?? NO_VLANS
     const poeAt = analysis.poeAt.get(link.id) ?? null
-    const exits: [number, number] = [cordExit(project, link.a), cordExit(project, link.b)]
+    const clearance = (r: PortRef): number => {
+      const f = findPort(project, r)
+      return f && showsPortLabels(project.settings.portLabels === true, f.device) ? portTagClearance(portTagText(f.port, m)) : 0
+    }
+    const exits: [number, number] = [cordExit(project, link.a) + clearance(link.a), cordExit(project, link.b) + clearance(link.b)]
     const key = `${JSON.stringify(style)}|${tag}|${portLabels.join('|')}|${vlans.join(',')}|${poeAt}|${exits.join(',')}`
     const hit = cache.edges.get(link.id)
     if (hit && hit.link === link && hit.key === key) {

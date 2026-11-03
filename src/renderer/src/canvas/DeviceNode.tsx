@@ -15,12 +15,10 @@ import { TAPE_TOP_MAX_WIDTH, VM_HEADER_H, baseBox, deviceNodeBox, devicePortOffs
 import { VmTile } from './VmTile'
 import { hardwareLine } from './canvasHelpers'
 import { sideLayout } from '../model/sides'
-import { portPointing } from './portShape'
-import { connectorLabel } from '../catalog/labels'
-import { useProject } from '../store/projectStore'
+import { TAG_GAP, portPointing, portTagText, showsPortLabels } from './portShape'
+import { useProjectStore } from '../store/projectStore'
 
-// Étiquette d'un port, hors de la tuile : à côté de la prise (10 px), verticale en haut et en bas (pas de 18 px trop serré).
-const TAG_GAP = 10
+// Étiquette d'un port, hors de la tuile : à côté de la prise, verticale en haut et en bas (pas de 18 px trop serré).
 const TAG_POS: Record<Side, (offset: number, w: number, h: number) => CSSProperties> = {
   left: (o) => ({ right: `calc(100% + ${TAG_GAP}px)`, top: o, transform: 'translateY(-50%)' }),
   right: (o) => ({ left: `calc(100% + ${TAG_GAP}px)`, top: o, transform: 'translateY(-50%)' }),
@@ -48,7 +46,8 @@ function DeviceNodeImpl({ id, data, selected }: NodeProps<DeviceFlowNode>) {
   const hw = vms.length > 0 ? hardwareLine(device.specs, lang) : ''
   const line1 = device.model ?? (template ? displayName(template, lang) : undefined) ?? m.canvas.tile.device
   const line2 = data.line2
-  const showLabels = useProject().settings.portLabels === true || device.portLabels === true
+  const globalLabels = useProjectStore((s) => s.history.present.settings.portLabels === true)
+  const showLabels = showsPortLabels(globalLabels, device)
   return (
     <div className={`dn${showLabels ? ' dn--ports' : ''}${selected ? ' dn--selected' : ''}${dim ? ' is-dim' : ''}`} style={{ width, height }} data-testid={`device-${device.name}`}>
       {renaming ? (
@@ -101,7 +100,7 @@ function DeviceNodeImpl({ id, data, selected }: NodeProps<DeviceFlowNode>) {
           const kind = p.connector === 'sfp+' ? 'sfpp' : p.connector
           const tag = showLabels && (
             <span key={`tag-${p.id}`} className={`port__tag port__tag--${side}`} style={TAG_POS[side](offset, width, height)}>
-              {p.label} · {connectorLabel(p.connector, m)}
+              {portTagText(p, m)}
             </span>
           )
           return [
