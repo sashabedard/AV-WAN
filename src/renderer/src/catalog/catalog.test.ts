@@ -12,7 +12,7 @@ import { DeviceTemplateSchema } from '../model/schema'
 describe('TEMPLATES', () => {
   it('a des identifiants uniques, des gabarits valides et des icônes connues', () => {
     expect(new Set(TEMPLATES.map((t) => t.id)).size).toBe(TEMPLATES.length)
-    expect(TEMPLATES.length).toBe(106)
+    expect(TEMPLATES.length).toBe(111)
     for (const t of TEMPLATES) {
       const asStored = { ...t, name: templateText(t.name, 'fr'), ports: t.ports.map((p) => ({ ...p, label: templateText(p.label, 'fr') })), ...(t.note !== undefined ? { note: templateText(t.note, 'fr') } : {}) }
       expect(DeviceTemplateSchema.safeParse(asStored).success, t.id).toBe(true)
@@ -145,5 +145,32 @@ describe('audio analogique et sens des ports', () => {
     const net = new Set(['rj45', 'sfp', 'sfp+', 'wifi'])
     const oriented = TEMPLATES.filter((x) => x.id !== 'poe-injector').flatMap((x) => x.ports.filter((p) => net.has(p.connector) && p.dir).map((p) => `${x.id}:${p.id}`))
     expect(oriented).toEqual([])
+  })
+})
+
+describe('modèles audio analogiques nommés', () => {
+  const shape = (id: string) => TEMPLATES.find((x) => x.id === id)!.ports.map((p) => `${p.id}:${p.connector}:${p.dir ?? '-'}`)
+
+  it('Crown XLS 1502 : 2 XLR en entrée, speakON et borniers en sortie', () => {
+    expect(shape('crown-xls1502')).toEqual(['IN-A:xlr:in', 'IN-B:xlr:in', 'OUT-A:speakon:out', 'OUT-B:speakon:out', 'POST-A:bornier:out', 'POST-B:bornier:out'])
+  })
+
+  it('QSC K12.2 et KS118 : entrées combo, renvois XLR', () => {
+    expect(shape('qsc-k12-2')).toEqual(['IN-A:xlr:in', 'IN-B:xlr:in', 'THRU-A:xlr:out', 'THRU-B:xlr:out', 'MIX-OUT:xlr:out'])
+    expect(shape('qsc-ks118')).toEqual(['IN-A:xlr:in', 'IN-B:xlr:in', 'THRU-A:xlr:out', 'THRU-B:xlr:out'])
+  })
+
+  it('Yamaha MG10XU : 4 XLR + 6 jacks en entrée, sorties stéréo XLR, 22,9 W', () => {
+    const t = TEMPLATES.find((x) => x.id === 'yamaha-mg10xu')!
+    expect(shape('yamaha-mg10xu')).toEqual([
+      'MIC1:xlr:in', 'MIC2:xlr:in', 'MIC3:xlr:in', 'MIC4:xlr:in',
+      'LINE5:trs:in', 'LINE6:trs:in', 'LINE7:trs:in', 'LINE8:trs:in', 'LINE9:trs:in', 'LINE10:trs:in',
+      'ST-L:xlr:out', 'ST-R:xlr:out', 'MONITOR:trs:out', 'FX-SEND:trs:out', 'PHONES:trs:out', 'USB:usb:-'
+    ])
+    expect(t.powerW).toBe(22.9)
+  })
+
+  it('Radial ProDI : jack en entrée et en recopie, XLR en sortie', () => {
+    expect(shape('radial-prodi')).toEqual(['IN:trs:in', 'THRU:trs:out', 'OUT:xlr:out'])
   })
 })

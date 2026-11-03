@@ -7,6 +7,7 @@ import { SENSOR_MODELS } from './models/capteurs'
 import { LIGHTING_MODELS } from './models/eclairage'
 import { VIDEO_MODELS } from './models/video'
 import { AUDIO_MODELS } from './models/audio'
+import { AUDIO_ANALOG_MODELS } from './models/audioAnalog'
 
 const BASE_TEMPLATES: readonly DeviceTemplate[] = [
   // Réseau
@@ -82,7 +83,7 @@ const BASE_TEMPLATES: readonly DeviceTemplate[] = [
   { id: 'generic', category: 'autre', name: { fr: 'Appareil générique', en: 'Generic device' }, code: 'GEN', icon: ic('generic'), ports: [rj45('ETH')] }
 ]
 
-export const TEMPLATES: readonly DeviceTemplate[] = [...BASE_TEMPLATES, ...SENSOR_MODELS, ...LIGHTING_MODELS, ...VIDEO_MODELS, ...AUDIO_MODELS]
+export const TEMPLATES: readonly DeviceTemplate[] = [...BASE_TEMPLATES, ...SENSOR_MODELS, ...LIGHTING_MODELS, ...VIDEO_MODELS, ...AUDIO_MODELS, ...AUDIO_ANALOG_MODELS]
 
 export const TEMPLATES_BY_ID: ReadonlyMap<string, DeviceTemplate> = new Map(TEMPLATES.map((t) => [t.id, t]))
 
