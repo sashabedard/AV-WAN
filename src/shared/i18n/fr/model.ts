@@ -26,7 +26,8 @@ export const model = {
     sdi: 'SDI',
     serial: 'série',
     dc: 'alim DC',
-    displayport: 'DisplayPort'
+    displayport: 'DisplayPort',
+    'audio-ligne': 'audio ligne', hp: 'HP'
   },
   file: {
     notJson: 'Fichier illisible : ce n’est pas du JSON valide.',

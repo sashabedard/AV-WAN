@@ -1,8 +1,10 @@
 import type { Connector, Device, PortDef, Project, Side, SideGroup } from './types'
-import { facingSide, groupOfConnector, projectSizeOf, resolvePortSide, type SizeOf } from './layout'
+import { facingSide, flowSides, groupOfConnector, projectSizeOf, resolvePortSide, type SizeOf } from './layout'
 
 // Côté des ports par type de connecteur (spec cartes-ip-vms § 4.3, § 4.4).
-export const SIDE_GROUPS: readonly SideGroup[] = ['reseau', 'video', 'usb', 'alim', 'dmx']
+export const SIDE_GROUPS: readonly SideGroup[] = ['reseau', 'video', 'usb', 'alim', 'dmx', 'audio']
+
+export { flowSides }
 
 export function sideGroupOf(c: Connector): SideGroup {
   return groupOfConnector(c)
@@ -23,14 +25,18 @@ export function resolvePortSides(project: Project, device: Device, sizeOf: SizeO
       bySet.set(g, facingSide(project, device, sizeOf, (l) => mine(l.a) || mine(l.b)) ?? fallback)
     }
   }
-  return Object.fromEntries(device.ports.map((p) => [p.id, bySet.get(sideGroupOf(p.connector)) ?? fallback]))
+  // Rangement par sens : un port orienté suit le flux, même si son groupe a un côté ; les autres, leur groupe ou le côté libre.
+  const flow = device.portFlow && flowSides(device.portFlow)
+  return Object.fromEntries(
+    device.ports.map((p) => [p.id, flow && p.dir ? flow[p.dir] : (bySet.get(sideGroupOf(p.connector)) ?? (flow ? flow.free : fallback))])
+  )
 }
 
 // Prises de chaque côté. Avec des côtés par type : groupées (réseau, vidéo, USB, alim, DMX) puis dans l'ordre des ports ;
 // sans réglage, l'ordre des ports d'aujourd'hui (rendu identique).
 export function sideLayout(device: Device, sides: Record<string, Side>): Record<Side, PortDef[]> {
   const out: Record<Side, PortDef[]> = { top: [], bottom: [], left: [], right: [] }
-  const ordered = device.portSides
+  const ordered = device.portSides || device.portFlow
     ? SIDE_GROUPS.flatMap((g) => device.ports.filter((p) => sideGroupOf(p.connector) === g))
     : device.ports
   for (const p of ordered) out[sides[p.id] ?? 'bottom'].push(p)

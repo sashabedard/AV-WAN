@@ -1,6 +1,7 @@
 // src/renderer/src/panels/inspector/DeviceForm.tsx
 import { useState } from 'react'
-import type { Device, PortSide, Project, SideGroup } from '../../model/types'
+import type { Device, PortFlow, PortSide, Project, SideGroup } from '../../model/types'
+import { PortFlowSchema } from '../../model/schema'
 import { SIDE_GROUPS, sideGroupOf } from '../../model/sides'
 import { linksOnRemovedPorts, projectStore } from '../../store/projectStore'
 import { isRackDevice } from '../../model/rules'
@@ -124,6 +125,30 @@ export function DeviceForm({ device, project }: { device: Device; project: Proje
             <option value="bottom">{t.sideBottom}</option>
             <option value="left">{t.sideLeft}</option>
             <option value="right">{t.sideRight}</option>
+          </select>
+        </label>
+      )}
+      {!isRackDevice(device) && (
+        <label className="field--inline">
+          <input type="checkbox" checked={device.portLabels === true} onChange={(e) => s().updateDevice(device.id, { portLabels: e.target.checked || undefined })} />
+          <span>{t.portLabels}</span>
+        </label>
+      )}
+      {!isRackDevice(device) && (
+        <label className="field">
+          <span className="field__label">{t.portFlow}</span>
+          <select
+            className="input"
+            aria-label={t.portFlow}
+            value={device.portFlow ?? ''}
+            onChange={(e) => s().updateDevice(device.id, { portFlow: (e.target.value || undefined) as PortFlow | undefined })}
+          >
+            <option value="">{t.flowOff}</option>
+            {PortFlowSchema.options.map((f) => (
+              <option key={f} value={f}>
+                {t.flows[f]}
+              </option>
+            ))}
           </select>
         </label>
       )}

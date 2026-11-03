@@ -69,3 +69,10 @@ it('dessine un câble « Alim DC » comme un lien simple, pastille DC', () => {
   expect(s.plugs).toBe(false)
   expect(mediumKind('dc')).toBe('simple')
 })
+
+describe('câbles audio analogiques', () => {
+  it('les câbles ligne et HP sont de type audio', () => {
+    expect(mediumKind('hp')).toBe('audio')
+    expect(mediumKind('audio-ligne')).toBe('audio')
+  })
+})

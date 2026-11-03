@@ -108,6 +108,8 @@ export const reports = {
     forSinglemode: 'pour fibre OS2'
   },
   deviceSheet: {
+    dirIn: 'Entrée',
+    dirOut: 'Sortie',
     trunk: (p: { native: string; tagged: string }) => `Trunk${p.native ? ` natif ${p.native}` : ''} · étiquetés : ${p.tagged}`,
     stripPixels: (p: { pixels: string; universes: number }) => `${p.pixels} px · ${p.universes} univers`,
     psuCapacity: (p: { volts: string; capacity: string; load: string; pct: number }) =>

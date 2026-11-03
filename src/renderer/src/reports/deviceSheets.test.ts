@@ -25,7 +25,7 @@ describe('deviceSheets', () => {
     ])
     expect(sheet('PIX-1').lines.map((l) => l.text)).toEqual([
       'ETH1 › SW-1 · port 12 · VLAN 50 Éclairage · C-008 Cat6 15 m',
-      'OUT1 › LED-1 · IN · C-017 Pixels 2 m'
+      'OUT1 (sortie) › LED-1 · IN · C-017 Pixels 2 m'
     ])
     expect(sheet('SPK-1').ip).toBe('DHCP')
     expect(sheet('CAM-1').networked).toBe(true)
@@ -122,3 +122,12 @@ describe('deviceSheets — hôte de VMs', () => {
   })
 })
 
+
+describe('deviceSheets : sens des ports', () => {
+  it('chaque ligne donne le sens du port, ou un tiret', () => {
+    const lines = sheet('PIX-1').lines
+    expect(lines.map((l) => l.dir)).toEqual(['—', 'Sortie'])
+    expect(deviceSheets(p, 'en').find((s) => s.name === 'PIX-1')!.lines.map((l) => l.dir)).toEqual(['—', 'Output'])
+    expect(deviceSheets(p, 'en').find((s) => s.name === 'PIX-1')!.lines[1]!.text.startsWith('OUT1 (output) › ')).toBe(true)
+  })
+})

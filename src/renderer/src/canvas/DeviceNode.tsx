@@ -15,6 +15,16 @@ import { TAPE_TOP_MAX_WIDTH, VM_HEADER_H, baseBox, deviceNodeBox, devicePortOffs
 import { VmTile } from './VmTile'
 import { hardwareLine } from './canvasHelpers'
 import { sideLayout } from '../model/sides'
+import { TAG_GAP, portPointing, portTagText, showsPortLabels } from './portShape'
+import { useProjectStore } from '../store/projectStore'
+
+// Étiquette d'un port, hors de la tuile : à côté de la prise, verticale en haut et en bas (pas de 18 px trop serré).
+const TAG_POS: Record<Side, (offset: number, w: number, h: number) => CSSProperties> = {
+  left: (o) => ({ right: `calc(100% + ${TAG_GAP}px)`, top: o, transform: 'translateY(-50%)' }),
+  right: (o) => ({ left: `calc(100% + ${TAG_GAP}px)`, top: o, transform: 'translateY(-50%)' }),
+  top: (o) => ({ left: o, bottom: `calc(100% + ${TAG_GAP}px)`, transform: 'translateX(-50%)' }),
+  bottom: (o) => ({ left: o, top: `calc(100% + ${TAG_GAP}px)`, transform: 'translateX(-50%)' })
+}
 
 const POSITION: Record<Side, Position> = { top: Position.Top, bottom: Position.Bottom, left: Position.Left, right: Position.Right }
 
@@ -36,8 +46,10 @@ function DeviceNodeImpl({ id, data, selected }: NodeProps<DeviceFlowNode>) {
   const hw = vms.length > 0 ? hardwareLine(device.specs, lang) : ''
   const line1 = device.model ?? (template ? displayName(template, lang) : undefined) ?? m.canvas.tile.device
   const line2 = data.line2
+  const globalLabels = useProjectStore((s) => s.history.present.settings.portLabels === true)
+  const showLabels = showsPortLabels(globalLabels, device)
   return (
-    <div className={`dn${selected ? ' dn--selected' : ''}${dim ? ' is-dim' : ''}`} style={{ width, height }} data-testid={`device-${device.name}`}>
+    <div className={`dn${showLabels ? ' dn--ports' : ''}${selected ? ' dn--selected' : ''}${dim ? ' is-dim' : ''}`} style={{ width, height }} data-testid={`device-${device.name}`}>
       {renaming ? (
         <InlineName
           value={device.name}
@@ -86,17 +98,23 @@ function DeviceNodeImpl({ id, data, selected }: NodeProps<DeviceFlowNode>) {
           const offset = devicePortOffset(side, i, list.length, width, height)
           const style = { ...(horizontal ? { left: offset } : { top: offset }), ...(info ? { '--plug': info.color } : {}) } as CSSProperties
           const kind = p.connector === 'sfp+' ? 'sfpp' : p.connector
-          return (
+          const tag = showLabels && (
+            <span key={`tag-${p.id}`} className={`port__tag port__tag--${side}`} style={TAG_POS[side](offset, width, height)}>
+              {portTagText(p, m)}
+            </span>
+          )
+          return [
             <Handle
               key={p.id}
               id={p.id}
               type="source"
               position={POSITION[side]}
-              className={`port port--${kind}${info ? ' port--linked' : ''}${state ? ` port--${state}` : ''}`}
+              className={`port port--${kind}${p.dir ? ` port--tri port--tri-${portPointing(side, p.dir)}` : ''}${info ? ' port--linked' : ''}${state ? ` port--${state}` : ''}`}
               style={style}
-              title={`${p.label} · ${p.connector.toUpperCase()}${p.poeIn ? ` · ${m.canvas.tile.poweredBy({ label: POE_LABELS[p.poeIn] })}` : ''}`}
-            />
-          )
+              title={`${p.label} · ${p.connector.toUpperCase()}${p.dir ? ` · ${p.dir === 'in' ? m.canvas.tile.dirIn : m.canvas.tile.dirOut}` : ''}${p.poeIn ? ` · ${m.canvas.tile.poweredBy({ label: POE_LABELS[p.poeIn] })}` : ''}`}
+            />,
+            tag
+          ]
         })
       )}
     </div>

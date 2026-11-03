@@ -185,3 +185,22 @@ describe('puissance saisie selon la langue', () => {
     expect(templateFromDraft(d, 'custom-aaaaaaaaaaaa', 'fr').powerW).toBe(1.2)
   })
 })
+
+describe('composantes perso : sens des ports', () => {
+  const tpl = { ...TEMPLATES.find((t) => t.id === 'dmx-fixture')!, ports: [{ id: 'IN', label: 'IN', connector: 'xlr' as const, dir: 'in' as const }, { id: 'OUT', label: 'OUT', connector: 'xlr' as const, dir: 'out' as const }] }
+
+  it('le brouillon garde le sens, et la composante créée aussi', () => {
+    const d = draftFrom(tpl, 'fr')
+    expect(d.ports.map((p) => p.dir)).toEqual(['in', 'out'])
+    expect(templateFromDraft(d, 'custom-x', 'fr').ports.map((p) => p.dir)).toEqual(['in', 'out'])
+  })
+
+  it('un port sans sens reste sans clé dir', () => {
+    const d = { ...blankDraft(), name: 'X', code: 'X', ports: [{ label: 'ETH', connector: 'rj45' as const, poe: 'none' as const }] }
+    expect('dir' in templateFromDraft(d, 'custom-y', 'fr').ports[0]!).toBe(false)
+  })
+
+  it('la copie garde le sens', () => {
+    expect(duplicateTemplate(tpl, ' (copie)', 'fr').ports.map((p) => p.dir)).toEqual(['in', 'out'])
+  })
+})

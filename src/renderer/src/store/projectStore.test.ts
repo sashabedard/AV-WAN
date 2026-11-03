@@ -789,3 +789,20 @@ describe('projectStore : baies (plan 10)', () => {
     expect(sameSelection({ deviceIds: [], linkIds: [], vmIds: ['a'] }, { deviceIds: [], linkIds: [] })).toBe(false)
   })
 })
+
+describe('noms des ports', () => {
+  it('le réglage survit à l’annulation et au rétablissement, comme le mode de couleur', () => {
+    const s = store()
+    s.getState().updateMeta({ title: 'Modifié' })
+    s.getState().setPortLabels(true)
+    expect(s.getState().history.past).toHaveLength(1)
+    s.getState().undo()
+    expect(s.getState().history.present.meta.title).toBe('Installation Lumen')
+    expect(s.getState().history.present.settings.portLabels).toBe(true)
+    s.getState().redo()
+    expect(s.getState().history.present.settings.portLabels).toBe(true)
+    s.getState().setPortLabels(false)
+    s.getState().undo()
+    expect(s.getState().history.present.settings.portLabels).toBeUndefined()
+  })
+})

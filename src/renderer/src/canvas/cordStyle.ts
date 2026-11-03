@@ -7,7 +7,7 @@ import type { Lang } from '../../../shared/i18n/lang'
 import type { Messages } from '../../../shared/i18n/messages'
 
 export type ThemeMode = 'dark' | 'light'
-export type MediumKind = 'copper' | 'multimode' | 'singlemode' | 'dac' | 'wifi' | 'simple'
+export type MediumKind = 'copper' | 'multimode' | 'singlemode' | 'dac' | 'wifi' | 'audio' | 'simple'
 
 export const NEUTRAL = { dark: '#7D848C', light: '#8A847A' } as const
 export const TRUNK = { dark: '#ECEAE4', light: '#2B2E33' } as const
@@ -20,9 +20,10 @@ export const TYPE_COLORS: Record<MediumKind, { dark: string; light: string }> = 
   singlemode: { dark: '#F2C94C', light: '#8A6A00' },
   dac: { dark: '#C9CED4', light: '#6E757D' },
   wifi: { dark: '#A78BFA', light: '#6E4FD0' },
+  audio: { dark: '#F28DB2', light: '#B03A6A' },
   simple: { dark: '#C08A5B', light: '#8B5A2B' }
 }
-export const MEDIUM_KIND_ORDER: readonly MediumKind[] = ['copper', 'multimode', 'singlemode', 'dac', 'wifi', 'simple']
+export const MEDIUM_KIND_ORDER: readonly MediumKind[] = ['copper', 'multimode', 'singlemode', 'dac', 'wifi', 'audio', 'simple']
 export const mediumKindLabels = (m: Messages): Record<MediumKind, string> => m.canvas.mediumKinds
 
 export interface CordStyle {
@@ -46,6 +47,7 @@ export function mediumKind(m: Medium): MediumKind {
   if (m === 'om3' || m === 'om4') return 'multimode'
   if (m === 'os2') return 'singlemode'
   if (m === 'dac' || m === 'wifi') return m
+  if (m === 'audio-ligne' || m === 'hp') return 'audio'
   return 'simple'
 }
 

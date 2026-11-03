@@ -82,3 +82,29 @@ describe('PortsByCard', () => {
     expect(screen.getByRole('combobox', { name: 'Add a card' })).toBeTruthy()
   })
 })
+
+describe('PortsByCard — sens des ports', () => {
+  it('Entrée règle dir ; « — » le retire', async () => {
+    const user = userEvent.setup()
+    show()
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Sens du port ETH' }), 'in')
+    expect(cam().ports.find((p) => p.id === 'ETH')!.dir).toBe('in')
+    cleanup()
+    show()
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Sens du port ETH' }), '')
+    expect(cam().ports.find((p) => p.id === 'ETH')!.dir).toBeUndefined()
+  })
+
+  it('pas de sens pour un switch', () => {
+    show('sw1')
+    expect(screen.queryByRole('combobox', { name: /^Sens du port/ })).toBeNull()
+  })
+
+  it('un appareil sans port réseau ne propose aucune IP', () => {
+    const p = sampleProject()
+    p.devices[1]!.ports = [{ id: 'IN', label: 'IN', connector: 'speakon', dir: 'in' }]
+    act(() => projectStore.getState().loadProject(p, null))
+    show()
+    expect(screen.queryByRole('button', { name: /^Ajouter une IP/ })).toBeNull()
+  })
+})

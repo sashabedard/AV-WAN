@@ -4,6 +4,7 @@ export const canvas: Messages['canvas'] = {
   legend: {
     label: 'Legend',
     title: 'Color',
+    portLabels: 'Port names',
     modeLabel: 'Color mode',
     modes: { vlan: 'VLAN', type: 'Type', port: 'Port' },
     highlightVlan: (p) => `Highlight VLAN ${p.id}`,
@@ -17,6 +18,7 @@ export const canvas: Messages['canvas'] = {
     singlemode: 'Singlemode fiber',
     dac: 'DAC',
     wifi: 'Wi-Fi',
+    audio: 'Analog audio',
     simple: 'Simple links'
   },
   tile: {
@@ -24,6 +26,8 @@ export const canvas: Messages['canvas'] = {
     ipUnset: 'IP not set',
     fixed: 'FIXED',
     dhcp: 'DHCP',
+    dirIn: 'Input',
+    dirOut: 'Output',
     poweredBy: (p) => `powered by ${p.label}`,
     deviceNameLabel: 'Device name',
     zoneNameLabel: 'Zone name',

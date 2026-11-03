@@ -109,6 +109,8 @@ export const reports: Messages['reports'] = {
     forSinglemode: 'for OS2 fiber'
   },
   deviceSheet: {
+    dirIn: 'Input',
+    dirOut: 'Output',
     trunk: (p) => `Trunk${p.native ? ` native ${p.native}` : ''} · tagged: ${p.tagged}`,
     stripPixels: (p) => `${p.pixels} px · ${p.universes} universe${enPlural(p.universes, '', 's')}`,
     psuCapacity: (p) => `Power supply: ${[p.volts, `${p.capacity} W`].filter(Boolean).join(' · ')} · load ${p.load} W (${p.pct}%)`,

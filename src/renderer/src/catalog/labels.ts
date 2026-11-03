@@ -18,7 +18,9 @@ const MEDIA_BY_FAMILY: Record<Family, Medium[]> = {
   sdi: ['sdi'],
   serial: ['serial'],
   dc: ['dc'],
-  displayport: ['displayport']
+  displayport: ['displayport'],
+  'audio-ligne': ['audio-ligne'],
+  hp: ['hp']
 }
 
 export function mediaForFamily(family: Family): Medium[] {

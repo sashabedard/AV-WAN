@@ -12,10 +12,12 @@ export const catalog = {
   },
   media: {
     cat5e: 'Cat5e', cat6: 'Cat6', cat6a: 'Cat6A', om3: 'Fibre OM3', om4: 'Fibre OM4', os2: 'Fibre OS2', dac: 'DAC',
-    wifi: 'Wi-Fi', usb: 'USB', dmx: 'DMX', pixel: 'Pixels', hdmi: 'HDMI', sdi: 'SDI', serial: 'Série', dc: 'Alim DC', displayport: 'DisplayPort'
+    wifi: 'Wi-Fi', usb: 'USB', dmx: 'DMX', pixel: 'Pixels', hdmi: 'HDMI', sdi: 'SDI', serial: 'Série', dc: 'Alim DC', displayport: 'DisplayPort',
+    'audio-ligne': 'Câble micro / ligne', hp: 'Câble HP'
   },
   connectors: {
-    rj45: 'RJ45', sfp: 'SFP', 'sfp+': 'SFP+', wifi: 'Wi-Fi', usb: 'USB', dmx: 'DMX', pixel: 'Pixels', hdmi: 'HDMI', sdi: 'SDI', serial: 'Série', dc: 'Alim DC', displayport: 'DisplayPort'
+    rj45: 'RJ45', sfp: 'SFP', 'sfp+': 'SFP+', wifi: 'Wi-Fi', usb: 'USB', dmx: 'DMX', pixel: 'Pixels', hdmi: 'HDMI', sdi: 'SDI', serial: 'Série', dc: 'Alim DC', displayport: 'DisplayPort',
+    xlr: 'XLR', trs: 'Jack 6,35', rca: 'RCA', speakon: 'speakON', bornier: 'Bornier HP'
   },
   poeChoices: {
     none: 'Aucun',

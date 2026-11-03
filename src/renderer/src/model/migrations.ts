@@ -1,7 +1,7 @@
 import { stripWithType } from './led'
 import type { Messages } from '../../../shared/i18n/messages'
 
-export const CURRENT_SCHEMA_VERSION = 4
+export const CURRENT_SCHEMA_VERSION = 5
 
 export type RawDoc = Record<string, unknown> & { schemaVersion: number }
 
@@ -61,7 +61,9 @@ export const MIGRATIONS: Record<number, (doc: RawDoc) => RawDoc> = {
   1: (doc) => ({ ...doc, schemaVersion: 2, ...(Array.isArray(doc['devices']) ? { devices: doc['devices'].map(migrateDeviceV2) } : {}) }),
   // 2 → 3 (canaux DMX nommés) : le champ dmxChannels est facultatif, rien d'autre ne change.
   2: (doc) => ({ ...doc, schemaVersion: 3 }),
-  3: (doc) => ({ ...doc, schemaVersion: 4, ...(Array.isArray(doc['devices']) ? { devices: doc['devices'].map(migrateDeviceV4) } : {}) })
+  3: (doc) => ({ ...doc, schemaVersion: 4, ...(Array.isArray(doc['devices']) ? { devices: doc['devices'].map(migrateDeviceV4) } : {}) }),
+  // 4 → 5 (sens des ports, audio analogique) : champs facultatifs et nouveaux connecteurs, rien d'autre ne change.
+  4: (doc) => ({ ...doc, schemaVersion: 5 })
 }
 
 export function migrate(doc: RawDoc, m: Messages): RawDoc {

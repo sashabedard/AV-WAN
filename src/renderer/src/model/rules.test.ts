@@ -126,3 +126,30 @@ describe('prises d’un panneau de brassage', () => {
     expect(passThroughPeer(pp, 'A3')).toBe('R3')
   })
 })
+
+describe('audio analogique', () => {
+  it('XLR, jack et RCA forment la famille ligne', () => {
+    expect(connectorFamily('trs')).toBe(connectorFamily('xlr'))
+    expect(connectorFamily('rca')).toBe(connectorFamily('xlr'))
+  })
+
+  it('speakON et bornier forment la famille HP, distincte de la ligne', () => {
+    expect(connectorFamily('speakon')).toBe(connectorFamily('bornier'))
+    expect(connectorFamily('xlr')).not.toBe(connectorFamily('speakon'))
+  })
+
+  it('câble par défaut : ligne pour XLR/jack/RCA, HP pour speakON/bornier', () => {
+    expect(defaultMedium('rca')).toBe('audio-ligne')
+    expect(defaultMedium('xlr')).toBe('audio-ligne')
+    expect(defaultMedium('bornier')).toBe('hp')
+    expect(defaultMedium('speakon')).toBe('hp')
+  })
+
+  it('on branche un XLR sur un jack de deux appareils', () => {
+    const p = createProject(undefined, 'fr')
+    const a = { ...createDevice(p, 'dmx-fixture', { x: 0, y: 0 }, { lang: 'fr' }), id: 'a', ports: [{ id: 'OUT', label: 'OUT', connector: 'xlr' as const }] }
+    const b = { ...createDevice(p, 'dmx-fixture', { x: 0, y: 0 }, { lang: 'fr' }), id: 'b', ports: [{ id: 'IN', label: 'IN', connector: 'trs' as const }] }
+    const q = { ...p, devices: [a, b] }
+    expect(canConnectPorts(q, { deviceId: 'a', portId: 'OUT' }, { deviceId: 'b', portId: 'IN' })).toBe(true)
+  })
+})

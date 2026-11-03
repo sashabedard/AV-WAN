@@ -5,7 +5,7 @@ import { range, rj45, simple } from '../ports'
 
 // Sorties d’un processeur LED vers les dalles : connecteur `pixel`, médium dans le libellé (ce ne sont ni des ports réseau ni des sorties d’univers).
 const pixelOutputs = (prefix: string, count: number, medium: string) =>
-  range(prefix, 1, count).map((id, i) => simple('pixel', id, `${prefix.replace('-', ' ')}${i + 1} (${medium})`))
+  range(prefix, 1, count).map((id, i) => simple('pixel', id, `${prefix.replace('-', ' ')}${i + 1} (${medium})`, 'out'))
 
 export const VIDEO_MODELS: readonly DeviceTemplate[] = [
   // Source : https://www.rentex.com/wp-content/uploads/2018/02/NovaStar-Controller-MCTRL4K-Specifications-Rev1.0.1.pdf
@@ -48,8 +48,8 @@ export const VIDEO_MODELS: readonly DeviceTemplate[] = [
       simple('sdi', 'SDI-IN', 'SDI IN'),
       simple('hdmi', 'HDMI-OUT', 'HDMI OUT'),
       ...pixelOutputs('OUT-', 10, 'RJ45'),
-      simple('pixel', 'OPT-1', 'OPT 1 (fibre 10G)'),
-      simple('pixel', 'OPT-2', 'OPT 2 (fibre 10G)')
+      simple('pixel', 'OPT-1', 'OPT 1 (fibre 10G)', 'out'),
+      simple('pixel', 'OPT-2', 'OPT 2 (fibre 10G)', 'out')
     ],
     powerW: 35,
     defaults: { vlanId: 40 },
@@ -71,7 +71,7 @@ export const VIDEO_MODELS: readonly DeviceTemplate[] = [
       rj45('ETH2'),
       simple('hdmi', 'HDMI-IN', 'HDMI IN'),
       simple('sdi', 'SDI-IN', 'SDI IN'),
-      simple('sdi', 'SDI-THRU', 'SDI THRU'),
+      simple('sdi', 'SDI-THRU', 'SDI THRU', 'out'),
       ...pixelOutputs('OUT-', 4, 'fibre 10G ou cuivre')
     ],
     defaults: { vlanId: 40 },
@@ -91,7 +91,7 @@ export const VIDEO_MODELS: readonly DeviceTemplate[] = [
       rj45('MGMT', { label: { fr: 'Gestion', en: 'Management' } }),
       simple('pixel', 'IN-CU', 'IN (10G cuivre)'),
       simple('pixel', 'IN-FIBRE', 'IN (10G fibre)'),
-      simple('pixel', 'THRU', 'THRU (10G cuivre ou fibre)'),
+      simple('pixel', 'THRU', 'THRU (10G cuivre ou fibre)', 'out'),
       ...pixelOutputs('OUT-', 10, 'RJ45')
     ],
     defaults: { vlanId: 40 },

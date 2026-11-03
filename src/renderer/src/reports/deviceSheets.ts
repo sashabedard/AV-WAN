@@ -18,6 +18,7 @@ const NETWORK_CONNECTORS = new Set<string>(['rj45', 'sfp', 'sfp+', 'wifi'])
 
 export interface DeviceSheetLine {
   port: string
+  dir: string // « Entrée » / « Sortie », ou un tiret sans sens
   connection: Connection
   text: string
 }
@@ -111,7 +112,11 @@ export function deviceSheets(project: Project, lang: Lang): DeviceSheet[] {
           .map((l) => {
             const c = connection(project, l, lang, ref)
             const label = portLabelWithCard(device, port, messages(lang))
-            return { port: label, connection: c, text: sheetLineText(label, c, lang) }
+            const text = messages(lang).reports.deviceSheet
+            const dir = port.dir ? (port.dir === 'in' ? text.dirIn : text.dirOut) : DASH
+            // « OUT1 (sortie) › LED-1 … » : le sens suit le libellé du port.
+            const shown = port.dir ? `${label} (${dir.toLowerCase()})` : label
+            return { port: label, dir, connection: c, text: sheetLineText(shown, c, lang) }
           })
       })
       const patch = index.entries.get(device.id)

@@ -1,6 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import { useStore } from 'zustand'
-import type { Connector, Device, IpConfig, Link, Vm, Vnic, MainsVoltage, PortRef, PortState, Project, SwitchSpec, Vlan, Zone } from '../model/types'
+import type { Connector, Device, IpConfig, Link, Vm, Vnic, MainsVoltage, PortDir, PortRef, PortState, Project, SwitchSpec, Vlan, Zone } from '../model/types'
 import { createDevice, createProject, newId, type CreateDeviceOptions } from '../model/project'
 import { familyLabels, canConnectPorts, canReconnect, connectorFamily, defaultMedium, findPort, nextCableId, sameRef } from '../model/rules'
 import { setLinkVlan as deriveSetLinkVlan, type VlanChoice } from '../model/derive'
@@ -33,7 +33,7 @@ export function sameSelection(a: Selection, b: Selection): boolean {
   const eq = (x: readonly string[] = [], y: readonly string[] = []): boolean => x.length === y.length && x.every((v, i) => v === y[i])
   return eq(a.deviceIds, b.deviceIds) && eq(a.linkIds, b.linkIds) && eq(a.zoneIds, b.zoneIds) && eq(a.rackIds, b.rackIds) && eq(a.vmIds, b.vmIds)
 }
-export type DevicePatch = Partial<Pick<Device, 'name' | 'model' | 'hostname' | 'note' | 'portSide' | 'portSides' | 'specs' | 'powerW' | 'dmx' | 'psu' | 'ledStrip'>>
+export type DevicePatch = Partial<Pick<Device, 'name' | 'model' | 'hostname' | 'note' | 'portSide' | 'portSides' | 'portFlow' | 'portLabels' | 'specs' | 'powerW' | 'dmx' | 'psu' | 'ledStrip'>>
 export type LinkPatch = Partial<Pick<Link, 'cableId' | 'medium' | 'lengthM' | 'jacketColor' | 'wifi' | 'note' | 'elbow'>>
 export type MetaPatch = Partial<Project['meta']>
 export type ZonePatch = Partial<Pick<Zone, 'name' | 'color' | 'ownPdfPage'>>
@@ -93,6 +93,8 @@ export interface ProjectState {
   addCard(deviceId: string, preset: CardPresetId): void
   renameCard(deviceId: string, cardId: string, name: string): void
   renamePort(deviceId: string, portId: string, label: string): void
+  // Sens d'un port ; undefined le retire (port sans sens).
+  setPortDir(deviceId: string, portId: string, dir: PortDir | undefined): void
   removePort(deviceId: string, portId: string): void
   removeCard(deviceId: string, cardId: string): void
   addVm(hostId: string): string
@@ -106,6 +108,7 @@ export interface ProjectState {
   updateMeta(patch: MetaPatch): void
   setMainsVoltage(voltage: MainsVoltage): void
   setColorMode(mode: Project['settings']['colorMode']): void
+  setPortLabels(on: boolean): void
   setPageFormat(format: Project['settings']['pageFormat']): void
   setSelection(selection: Selection): void
   undo(): void
@@ -129,10 +132,11 @@ export function linksOnRemovedPorts(project: Project, deviceId: string, spec: Sw
 // ⌘Z ne revient pas sur l'affichage : on garde le mode de couleur et le format du PDF courants.
 export function keepViewSettings(before: History<Project>, after: History<Project>): History<Project> {
   if (after === before) return after
-  const { colorMode, pageFormat } = before.present.settings
+  const { colorMode, pageFormat, portLabels } = before.present.settings
   const s = after.present.settings
-  if (s.colorMode === colorMode && s.pageFormat === pageFormat) return after
-  return { ...after, present: { ...after.present, settings: { ...s, colorMode, pageFormat } } }
+  if (s.colorMode === colorMode && s.pageFormat === pageFormat && s.portLabels === portLabels) return after
+  const { portLabels: _old, ...rest } = s
+  return { ...after, present: { ...after.present, settings: { ...rest, colorMode, pageFormat, ...(portLabels ? { portLabels } : {}) } } }
 }
 
 export function createProjectStore(initial: Project = createProject(undefined, currentLang())): StoreApi<ProjectState> {
@@ -423,6 +427,17 @@ export function createProjectStore(initial: Project = createProject(undefined, c
         ),
       renamePort: (deviceId, portId, label) => apply((p) => mapDevice(p, deviceId, (d) => ({ ...d, ports: d.ports.map((x) => (x.id === portId ? { ...x, label } : x)) }))),
       // Une seule entrée d'historique ; les câbles des ports retirés sont débranchés dans la même action.
+      setPortDir: (deviceId, portId, dir) =>
+        apply((p) =>
+          mapDevice(p, deviceId, (d) => ({
+            ...d,
+            ports: d.ports.map((x) => {
+              if (x.id !== portId) return x
+              const { dir: _old, ...rest } = x
+              return dir ? { ...rest, dir } : rest
+            })
+          }))
+        ),
       removePort: (deviceId, portId) => removeWithToast((p) => removePorts(p, deviceId, [portId])),
       removeCard: (deviceId, cardId) => removeWithToast((p) => removeCardModel(p, deviceId, cardId)),
 
@@ -473,6 +488,15 @@ export function createProjectStore(initial: Project = createProject(undefined, c
         if (p.settings.colorMode === mode) return
         const present = { ...p, settings: { ...p.settings, colorMode: mode } }
         // Fichier en lecture seule : l'affichage ne compte pas comme une modification (rien ne peut être enregistré).
+        set(get().readOnly ? { history: { ...history, present }, savedRef: present } : { history: { ...history, present } })
+      },
+      // Noms des ports : réglage d'affichage, comme le mode de couleur (pas d'historique).
+      setPortLabels: (on) => {
+        const { history } = get()
+        const p = history.present
+        if ((p.settings.portLabels ?? false) === on) return
+        const { portLabels: _old, ...rest } = p.settings
+        const present = { ...p, settings: on ? { ...rest, portLabels: true } : rest }
         set(get().readOnly ? { history: { ...history, present }, savedRef: present } : { history: { ...history, present } })
       },
       // Format du PDF : enregistré dans le fichier, jamais une entrée d'historique (décision 8).

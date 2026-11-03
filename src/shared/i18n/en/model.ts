@@ -25,7 +25,8 @@ export const model: Messages['model'] = {
     sdi: 'SDI',
     serial: 'serial',
     dc: 'DC power',
-    displayport: 'DisplayPort'
+    displayport: 'DisplayPort',
+    'audio-ligne': 'line audio', hp: 'speaker'
   },
   file: {
     notJson: 'Unreadable file: this is not valid JSON.',

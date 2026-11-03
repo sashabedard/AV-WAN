@@ -5,15 +5,19 @@ z.config(z.locales.fr())
 
 export const VlanIdSchema = z.number().int().min(1).max(4094)
 export const PoeClassSchema = z.enum(['af', 'at', 'bt'])
-export const ConnectorSchema = z.enum(['rj45', 'sfp', 'sfp+', 'wifi', 'usb', 'dmx', 'pixel', 'hdmi', 'sdi', 'serial', 'dc', 'displayport'])
+export const ConnectorSchema = z.enum(['rj45', 'sfp', 'sfp+', 'wifi', 'usb', 'dmx', 'pixel', 'hdmi', 'sdi', 'serial', 'dc', 'displayport', 'xlr', 'trs', 'rca', 'speakon', 'bornier'])
 export const MediumSchema = z.enum([
-  'cat5e', 'cat6', 'cat6a', 'om3', 'om4', 'os2', 'dac', 'wifi', 'usb', 'dmx', 'pixel', 'hdmi', 'sdi', 'serial', 'dc', 'displayport'
+  'cat5e', 'cat6', 'cat6a', 'om3', 'om4', 'os2', 'dac', 'wifi', 'usb', 'dmx', 'pixel', 'hdmi', 'sdi', 'serial', 'dc', 'displayport', 'audio-ligne', 'hp'
 ])
 export const CategorySchema = z.enum(['reseau', 'ordinateur', 'audio', 'video', 'eclairage', 'iot', 'capteur', 'autre'])
 export const SideSchema = z.enum(['top', 'bottom', 'left', 'right'])
 export const PortSideSchema = z.enum(['auto', 'top', 'bottom', 'left', 'right'])
 // Regroupement des connecteurs pour le côté des ports par type (spec cartes-ip-vms § 4.1). Distinct de Family (rules.ts).
-export const SideGroupSchema = z.enum(['reseau', 'video', 'usb', 'alim', 'dmx'])
+// Sens d'un port (spec sens-ports-audio) ; absent : sans sens.
+export const PortDirSchema = z.enum(['in', 'out'])
+// Rangement par sens : côté des entrées, les sorties en face.
+export const PortFlowSchema = z.enum(['in-left', 'in-top', 'in-right', 'in-bottom'])
+export const SideGroupSchema = z.enum(['reseau', 'video', 'usb', 'alim', 'dmx', 'audio'])
 
 const XYSchema = z.object({ x: z.number(), y: z.number() })
 const HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/)
@@ -63,6 +67,7 @@ export const PortDefSchema = z.object({
   poeIn: PoeClassSchema.optional(),
   poeDrawW: z.number().nonnegative().optional(),
   row: z.enum(['top', 'bottom', 'side']).optional(),
+  dir: PortDirSchema.optional(),
   // Carte de l'appareil (Device.cards) ; absent ou inconnu : « Intégré ».
   cardId: z.string().optional()
 })
@@ -147,6 +152,9 @@ export const DeviceSchema = z.object({
   cards: z.array(CardSchema).optional(),
   onboardName: z.string().optional(),
   portSides: z.partialRecord(SideGroupSchema, PortSideSchema).optional(),
+  portFlow: PortFlowSchema.optional(),
+  // Noms des ports affichés sur cette tuile, même sans le réglage global.
+  portLabels: z.boolean().optional(),
   specs: HardwareSchema.optional(),
   hostname: z.string().optional(),
   note: z.string().optional(),
@@ -233,7 +241,7 @@ export const VlanSchema = z.object({
 })
 
 export const ProjectSchema = z.object({
-  schemaVersion: z.literal(4),
+  schemaVersion: z.literal(5),
   meta: z.object({
     title: z.string(),
     course: z.string().optional(),
@@ -247,7 +255,9 @@ export const ProjectSchema = z.object({
     pageFormat: z.enum(['na', 'iso']),
     cableIdPrefix: z.string(),
     snapToGrid: z.boolean(),
-    mainsVoltage: z.union([z.literal(120), z.literal(230)]).optional()
+    mainsVoltage: z.union([z.literal(120), z.literal(230)]).optional(),
+    // Noms des ports affichés sur toutes les tuiles (sinon au survol seulement).
+    portLabels: z.boolean().optional()
   }),
   vlans: z.array(VlanSchema),
   devices: z.array(DeviceSchema),

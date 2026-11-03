@@ -13,13 +13,13 @@ afterEach(() => {
 })
 
 describe('WhatsNew', () => {
-  it('présente les 6 nouveautés de la 1.5 et l’avertissement de retour en 1.4', () => {
+  it('présente les 7 nouveautés de la 1.6 et l’avertissement de retour en 1.5', () => {
     render(<WhatsNew />)
     expect(screen.getByRole('dialog', { name: /Quoi de neuf/ })).toBeTruthy()
-    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+    expect(screen.getAllByRole('listitem')).toHaveLength(7)
     const text = document.body.textContent ?? ''
-    for (const word of ['IP', 'DisplayPort', 'Côté des prises', 'VM', 'Matériel', 'rapports']) expect(text).toContain(word)
-    expect(text).toContain('ne s’ouvrent plus correctement dans la 1.4')
+    for (const word of ['Entrées et sorties', 'Ranger par sens', 'XLR', 'ampli', 'Crown', 'Noms des ports', 'fiches']) expect(text).toContain(word)
+    expect(text).toContain('ne s’ouvrent plus correctement dans la 1.5')
     expect(text).toContain('.bak')
   })
 
@@ -44,7 +44,7 @@ describe('WhatsNew', () => {
     act(() => uiStore.getState().setLang('en'))
     render(<WhatsNew />)
     expect(screen.getByRole('dialog', { name: /What’s new/ })).toBeTruthy()
-    expect(document.body.textContent).toContain('no longer open correctly in 1.4')
+    expect(document.body.textContent).toContain('no longer open correctly in 1.5')
     expect(screen.getByRole('button', { name: 'Let’s go!' })).toBeTruthy()
   })
 })

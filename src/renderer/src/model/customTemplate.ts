@@ -5,7 +5,7 @@ import { decimalText, parseDecimalField, parseIntField } from './fields'
 import { templateText } from '../catalog/templateText'
 import type { Lang } from '../../../shared/i18n/lang'
 import type { Messages } from '../../../shared/i18n/messages'
-import type { Category, Connector, DeviceTemplate, StoredTemplate, IconRef, PoeClass, PortDef, Project } from './types'
+import type { Category, Connector, DeviceTemplate, StoredTemplate, IconRef, PoeClass, PortDef, Project, PortDir } from './types'
 
 export const CUSTOM_ID = /^custom-[A-Za-z0-9_-]{6,40}$/
 export const MAX_PORTS = 64
@@ -17,6 +17,7 @@ export interface PortDraft {
   label: string
   connector: Connector
   poe: PoeChoice
+  dir?: PortDir
 }
 
 export interface TemplateDraft {
@@ -42,7 +43,7 @@ export interface DraftErrors {
 
 // Préfixe des ports ajoutés en lot : « 4 × RJ45 » donne ETH1 à ETH4.
 const PORT_PREFIX: Record<Connector, string> = {
-  rj45: 'ETH', sfp: 'SFP', 'sfp+': 'SFP+', wifi: 'WIFI', usb: 'USB', dmx: 'DMX', pixel: 'PIX', hdmi: 'HDMI', sdi: 'SDI', serial: 'SER', dc: 'DC', displayport: 'DP'
+  rj45: 'ETH', sfp: 'SFP', 'sfp+': 'SFP+', wifi: 'WIFI', usb: 'USB', dmx: 'DMX', pixel: 'PIX', hdmi: 'HDMI', sdi: 'SDI', serial: 'SER', dc: 'DC', displayport: 'DP', xlr: 'XLR', trs: 'TRS', rca: 'RCA', speakon: 'SPK', bornier: 'HP'
 }
 const SPEED: Partial<Record<Connector, number>> = { rj45: 1000, sfp: 1000, 'sfp+': 10000 }
 
@@ -66,7 +67,7 @@ export function draftFrom(t: DeviceTemplate, lang: Lang): TemplateDraft {
     vendor: t.vendor ?? '',
     model: t.model ?? '',
     icon: structuredClone(t.icon),
-    ports: t.ports.map((p) => ({ label: templateText(p.label, lang) || p.id, connector: p.connector, poe: poeOf(p) })),
+    ports: t.ports.map((p) => ({ label: templateText(p.label, lang) || p.id, connector: p.connector, poe: poeOf(p), ...(p.dir ? { dir: p.dir } : {}) })),
     // Pas de formatFr ici : son espace des milliers (« 1 200 ») serait refusé à la relecture du champ.
     patchable: t.dmx !== undefined,
     footprint: String(t.dmx?.modes?.[0]?.channels ?? t.dmx?.footprint ?? 1),
@@ -129,6 +130,7 @@ export function templateFromDraft(d: TemplateDraft, id: string, lang: Lang): Sto
     const def: PortDef = { id: portId, label: p.label.trim(), connector: p.connector }
     const speed = SPEED[p.connector]
     if (speed) def.speedMbps = speed
+    if (p.dir) def.dir = p.dir
     if (poeAllowed(p.connector) && p.poe !== 'none') {
       const [direction, poeClass] = p.poe.split('-') as ['in' | 'out', PoeClass]
       if (direction === 'in') def.poeIn = poeClass

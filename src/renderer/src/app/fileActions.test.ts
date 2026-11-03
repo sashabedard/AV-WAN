@@ -86,7 +86,7 @@ describe('fileActions', () => {
 
   it('ouvre en lecture seule un fichier plus récent, sans chemin (Enregistrer sous obligatoire)', async () => {
     vi.stubGlobal('window', { avwan: fakeApi(), confirm: () => true })
-    const text = serializeProject(sampleProject()).replace('"schemaVersion": 4', '"schemaVersion": 5')
+    const text = serializeProject(sampleProject()).replace('"schemaVersion": 5', '"schemaVersion": 6')
     expect(await loadFromText('/tmp/futur.avwan', text)).toBe(true)
     expect(projectStore.getState().readOnly).toBe(true)
     expect(projectStore.getState().filePath).toBeNull()
@@ -184,7 +184,7 @@ describe('openRequestAction (double-clic)', () => {
   it('copie de sauvegarde impossible (clé USB en lecture seule) : le v3 s’ouvre quand même, sans chemin, avec un avertissement', async () => {
     const backup = vi.fn(async () => { throw new Error('EROFS: système de fichiers en lecture seule') })
     vi.stubGlobal('window', { avwan: fakeApi({ backup }), confirm: () => true })
-    const v3 = serializeProject(sampleProject()).replace('"schemaVersion": 4', '"schemaVersion": 3')
+    const v3 = serializeProject(sampleProject()).replace('"schemaVersion": 5', '"schemaVersion": 3')
     expect(await loadFromText('/Volumes/USB/salle.avwan', v3)).toBe(true)
     expect(backup).toHaveBeenCalledWith('/Volumes/USB/salle.avwan')
     // Sans chemin, ni l'enregistrement automatique ni ⌘S ne réécrivent l'original en v4.
@@ -196,7 +196,7 @@ describe('openRequestAction (double-clic)', () => {
   it('un v3 ouvert normalement garde son chemin et annonce sa copie de sauvegarde', async () => {
     const backup = vi.fn(async (path: string) => path.replace(/\.avwan$/, '.bak.avwan'))
     vi.stubGlobal('window', { avwan: fakeApi({ backup }), confirm: () => true })
-    const v3 = serializeProject(sampleProject()).replace('"schemaVersion": 4', '"schemaVersion": 3')
+    const v3 = serializeProject(sampleProject()).replace('"schemaVersion": 5', '"schemaVersion": 3')
     expect(await loadFromText('/x/salle.avwan', v3)).toBe(true)
     expect(projectStore.getState().filePath).toBe('/x/salle.avwan')
     expect(projectStore.getState().toast).toContain('salle.bak.avwan')
@@ -252,7 +252,7 @@ describe('restauration', () => {
   it('restaurer la copie d’un fichier v3 fait d’abord la copie de sauvegarde de l’original', async () => {
     const backup = vi.fn(async (path: string) => path.replace(/\.avwan$/, '.bak.avwan'))
     const api = fakeApi({ backup })
-    const v3 = serializeProject(sampleProject()).replace('"schemaVersion": 4', '"schemaVersion": 3')
+    const v3 = serializeProject(sampleProject()).replace('"schemaVersion": 5', '"schemaVersion": 3')
     vi.mocked(api.recovery.restore).mockResolvedValue({ key: 'f-0123456789abcdef', path: '/x/salle-b.avwan', text: v3 })
     vi.stubGlobal('window', { avwan: api, confirm: () => true })
     expect(await restoreRecoveryAction('f-0123456789abcdef')).toBe(true)
@@ -264,7 +264,7 @@ describe('restauration', () => {
   it('restaurer une copie v3 quand la sauvegarde échoue : pas de chemin, l’original n’est jamais réécrit', async () => {
     const backup = vi.fn(async () => { throw new Error('EACCES') })
     const api = fakeApi({ backup })
-    const v3 = serializeProject(sampleProject()).replace('"schemaVersion": 4', '"schemaVersion": 3')
+    const v3 = serializeProject(sampleProject()).replace('"schemaVersion": 5', '"schemaVersion": 3')
     vi.mocked(api.recovery.restore).mockResolvedValue({ key: 'f-0123456789abcdef', path: '/x/salle-b.avwan', text: v3 })
     vi.stubGlobal('window', { avwan: api, confirm: () => true })
     expect(await restoreRecoveryAction('f-0123456789abcdef')).toBe(true)
@@ -283,7 +283,7 @@ describe('restauration', () => {
 
   it('une copie d’une version plus récente se restaure en lecture seule', async () => {
     const api = fakeApi()
-    const future = JSON.stringify({ ...sampleProject(), schemaVersion: 5 })
+    const future = JSON.stringify({ ...sampleProject(), schemaVersion: 6 })
     vi.mocked(api.recovery.restore).mockResolvedValue({ key: 'f-0123456789abcdef', path: '/x/salle-b.avwan', text: future })
     vi.stubGlobal('window', { avwan: api, confirm: () => true })
     expect(await restoreRecoveryAction('f-0123456789abcdef')).toBe(true)

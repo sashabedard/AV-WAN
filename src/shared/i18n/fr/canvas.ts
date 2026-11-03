@@ -3,6 +3,7 @@ export const canvas = {
   legend: {
     label: 'Légende',
     title: 'Couleur',
+    portLabels: 'Noms des ports',
     modeLabel: 'Mode de couleur',
     modes: { vlan: 'VLAN', type: 'Type', port: 'Port' },
     highlightVlan: (p: { id: number }) => `Mettre en évidence le VLAN ${p.id}`,
@@ -16,6 +17,7 @@ export const canvas = {
     singlemode: 'Fibre monomode',
     dac: 'DAC',
     wifi: 'Wi-Fi',
+    audio: 'Audio analogique',
     simple: 'Liens simples'
   },
   tile: {
@@ -23,6 +25,8 @@ export const canvas = {
     ipUnset: 'IP non définie',
     fixed: 'FIXE',
     dhcp: 'DHCP',
+    dirIn: 'Entrée',
+    dirOut: 'Sortie',
     poweredBy: (p: { label: string }) => `alimenté ${p.label}`,
     deviceNameLabel: 'Nom de l’appareil',
     zoneNameLabel: 'Nom de la zone',
