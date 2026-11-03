@@ -165,7 +165,7 @@ describe('modèles audio analogiques nommés', () => {
     expect(shape('yamaha-mg10xu')).toEqual([
       'MIC1:xlr:in', 'MIC2:xlr:in', 'MIC3:xlr:in', 'MIC4:xlr:in',
       'LINE5:trs:in', 'LINE6:trs:in', 'LINE7:trs:in', 'LINE8:trs:in', 'LINE9:trs:in', 'LINE10:trs:in',
-      'ST-L:xlr:out', 'ST-R:xlr:out', 'MONITOR:trs:out', 'FX-SEND:trs:out', 'PHONES:trs:out', 'USB:usb:-'
+      'ST-L:xlr:out', 'ST-R:xlr:out', 'MONITOR:trs:out', 'AUX:trs:out', 'PHONES:trs:out', 'USB:usb:-'
     ])
     expect(t.powerW).toBe(22.9)
   })

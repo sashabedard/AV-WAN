@@ -52,7 +52,7 @@ export const AUDIO_ANALOG_MODELS: readonly DeviceTemplate[] = [
     note: { fr: 'Entrées combo XLR / jack. Alimentation secteur (IEC). Consommation non trouvée sur les fiches.', en: 'XLR / jack combo inputs. Mains power (IEC). Power draw not found on the datasheets.' }
   },
   // Source : https://nl.yamaha.com/files/download/other_assets/2/1507032/MG10XU_technical_specifications_En_B0.pdf (fiche du fabricant, consultée le 2026-11-03)
-  // 4 entrées micro / ligne combo, 6 entrées ligne jack, sorties ST (XLR), MONITOR, AUX (FX) noté FX SEND, PHONES, USB 2 in / 2 out ; consommation 22,9 W.
+  // 4 entrées micro / ligne combo, 6 entrées ligne jack, sorties ST (XLR), MONITOR, AUX (FX), PHONES, USB 2 in / 2 out ; consommation 22,9 W.
   {
     id: 'yamaha-mg10xu',
     category: 'audio',
@@ -65,7 +65,7 @@ export const AUDIO_ANALOG_MODELS: readonly DeviceTemplate[] = [
       ...range('MIC', 1, 4).map((id) => simple('xlr', id, id, 'in')),
       ...range('LINE', 5, 10).map((id) => simple('trs', id, id, 'in')),
       simple('xlr', 'ST-L', 'ST L', 'out'), simple('xlr', 'ST-R', 'ST R', 'out'),
-      simple('trs', 'MONITOR', 'MONITOR', 'out'), simple('trs', 'FX-SEND', 'FX SEND', 'out'), simple('trs', 'PHONES', 'PHONES', 'out'),
+      simple('trs', 'MONITOR', 'MONITOR', 'out'), simple('trs', 'AUX', 'AUX', 'out'), simple('trs', 'PHONES', 'PHONES', 'out'),
       simple('usb', 'USB')
     ],
     powerW: 22.9,

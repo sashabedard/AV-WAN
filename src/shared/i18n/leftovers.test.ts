@@ -12,6 +12,15 @@ const ROOT = process.cwd()
 const FRENCH_CHARS = /[éèêëàâùûüçîïôœÉÈÊËÀÂÙÛÜÇÎÏÔŒ’«»]/
 const FRENCH_WORDS = /\b(le|la|les|des|du|une|aux|pour|avec|sans|dans|sur|est|sont|aucun|aucune|nouveau|nouvelle|ajouter|supprimer|exporter|annuler|fermer|ouvrir|enregistrer|choisir|glisser|rechercher|appareil|appareils|fichier|fichiers|projet|projets|liste|réglages|panneau|inspecteur|canaux|canal|illisible|illisibles|restaurer|ignorer|valider|modifier|renommer|dupliquer|copier|coller|couper|effacer|masquer|afficher|remplacer|importer|quitter|gauche|droite|couleur|taille|longueur|largeur|hauteur|puissance|adresse|dossier|tous|toutes|tout|rien|oui|sortie|univers|alimentation|bande|lyre|projecteur|recadrer|retirer|minicarte|cordon|cordons|coude|nom|fabricant|nombre|vide|connecteur|ressemble|statique|passerelle|sombre|titre|cours|suivante|libre|identifiant|gaine|secteur|courant|branche|inconnu|brassage|asservi|brume|fumee|carte)\b/i
 
+// Nom de port en majuscules (« AUX », « DMX IN », « OUT-A ») : identifiant de façade, pas un texte à traduire.
+const PORT_NAME = /^[A-Z0-9][A-Z0-9 +_./-]*$/
+
+function isFrenchLeftover(value: string): boolean {
+  const v = value.trim()
+  if (!v || PORT_NAME.test(v)) return false
+  return FRENCH_CHARS.test(v) || FRENCH_WORDS.test(v)
+}
+
 const isSource = (f: string): boolean => /\.(ts|tsx)$/.test(f) && !/\.(test|spec)\.tsx?$/.test(f) && !f.endsWith('.d.ts') && !f.includes('/__fixtures__/')
 // Les dictionnaires eux-mêmes ne sont pas des oublis (l'anglais peut contenir ’, la complétude est vérifiée ailleurs).
 const isReference = (rel: string): boolean => rel.startsWith('src/shared/i18n/fr/') || rel.startsWith('src/shared/i18n/en/')
@@ -29,7 +38,7 @@ function leftovers(rel: string): string[] {
   const out: string[] = []
   const check = (node: ts.Node, value: string): void => {
     const v = value.trim()
-    if (!v || !(FRENCH_CHARS.test(v) || FRENCH_WORDS.test(v))) return
+    if (!isFrenchLeftover(v)) return
     const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line
     if (/i18n-ignore/.test(lines[line] ?? '') || /i18n-ignore/.test(lines[line - 1] ?? '')) return
     out.push(`${rel}:${line + 1}  ${v.replace(/\s+/g, ' ').slice(0, 70)}`)
@@ -47,6 +56,16 @@ function leftovers(rel: string): string[] {
   visit(sf)
   return out
 }
+
+describe('isFrenchLeftover', () => {
+  it('ignore les noms de ports en majuscules', () => {
+    for (const v of ['AUX', 'AUX FX', 'DMX IN', 'MAIN L', 'OUT-A', 'SFP+', 'DC IN']) expect(isFrenchLeftover(v), v).toBe(false)
+  })
+
+  it('signale toujours le français en casse normale ou accentué', () => {
+    for (const v of ['aux portes', 'Ajouter une carte', 'Côté des prises', 'SORTIE ÉCRAN']) expect(isFrenchLeftover(v), v).toBe(true)
+  })
+})
 
 describe('textes français restés en dur (plan 6)', () => {
   it('aucun dans les parties déjà traduites', () => {
