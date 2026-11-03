@@ -20,7 +20,7 @@ import {
   type PortDraft,
   type TemplateDraft
 } from '../model/customTemplate'
-import type { Category, Connector, StoredTemplate } from '../model/types'
+import type { Category, Connector, PortDir, StoredTemplate } from '../model/types'
 import { importIconFile } from '../icons/importIcon'
 import { DeviceIcon } from '../icons/Icon'
 import { libraryStore, libraryTemplate } from '../store/libraryStore'
@@ -246,6 +246,7 @@ function EditorForm({ editing }: { editing: StoredTemplate | null }) {
                   <th>{t.colName}</th>
                   <th>{t.colConnector}</th>
                   <th>{t.colPoe}</th>
+                  <th>{t.colDir}</th>
                   <th>
                     <span className="ce__sr">{t.colRemove}</span>
                   </th>
@@ -273,6 +274,13 @@ function EditorForm({ editing }: { editing: StoredTemplate | null }) {
                             {poeChoiceLabel(c, m)}
                           </option>
                         ))}
+                      </select>
+                    </td>
+                    <td>
+                      <select aria-label={t.portDir({ n: i + 1 })} value={p.dir ?? ''} onChange={(e) => setPort(i, { dir: (e.target.value || undefined) as PortDir | undefined })}>
+                        <option value="">{m.inspector.device.dirNone}</option>
+                        <option value="in">{m.inspector.device.dirIn}</option>
+                        <option value="out">{m.inspector.device.dirOut}</option>
                       </select>
                     </td>
                     <td>

@@ -1,6 +1,6 @@
 // src/renderer/src/panels/inspector/PortsByCard.tsx
 import { Fragment } from 'react'
-import type { Device, PortDef, Project } from '../../model/types'
+import type { Device, PortDef, PortDir, Project } from '../../model/types'
 import { ConnectorSchema } from '../../model/schema'
 import { isRackDevice, portDisplayLabel } from '../../model/rules'
 import { isNetworkPort } from '../../model/ips'
@@ -22,7 +22,7 @@ export function PortsByCard({ device, project }: { device: Device; project: Proj
   const s = projectStore.getState
   const editable = !isRackDevice(device)
   const universePorts = new Set(device.ports.filter((p) => isUniverseOutput(project, device, p)).map((p) => p.id))
-  const cols = 4 + (universePorts.size > 0 ? 1 : 0) + (editable ? 1 : 0)
+  const cols = 4 + (universePorts.size > 0 ? 1 : 0) + (editable ? 2 : 0)
   const groups = editable ? cardGroups(device) : [{ cardId: ONBOARD, name: '', ports: device.ports }]
 
   const row = (p: PortDef) => {
@@ -42,6 +42,20 @@ export function PortsByCard({ device, project }: { device: Device; project: Proj
               label
             )}
           </td>
+          {editable && (
+            <td>
+              <select
+                className="input input--mini"
+                aria-label={t.portDirAria({ label })}
+                value={p.dir ?? ''}
+                onChange={(e) => s().setPortDir(device.id, p.id, (e.target.value || undefined) as PortDir | undefined)}
+              >
+                <option value="">{t.dirNone}</option>
+                <option value="in">{t.dirIn}</option>
+                <option value="out">{t.dirOut}</option>
+              </select>
+            </td>
+          )}
           <td>{peersOf(project, device, p.id, m)}</td>
           <td>{portVlanSummary(device.portState[p.id], t)}</td>
           <td>
@@ -135,6 +149,7 @@ export function PortsByCard({ device, project }: { device: Device; project: Proj
                 <thead>
                   <tr>
                     <th>{t.port}</th>
+                    {editable && <th>{t.portDir}</th>}
                     <th>{t.pluggedTo}</th>
                     <th>{t.vlan}</th>
                     <th>{t.poe}</th>

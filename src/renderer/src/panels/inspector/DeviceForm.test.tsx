@@ -101,3 +101,21 @@ describe('DeviceForm — matériel d’un appareil de baie', () => {
   })
 })
 
+
+describe('DeviceForm — ranger par sens', () => {
+  it('Entrées à gauche règle portFlow ; Non le retire', async () => {
+    const user = userEvent.setup()
+    render(<Inspector />)
+    const cam = () => projectStore.getState().history.present.devices.find((d) => d.id === 'cam1')!
+    await user.selectOptions(screen.getByLabelText('Ranger par sens'), 'in-left')
+    expect(cam().portFlow).toBe('in-left')
+    await user.selectOptions(screen.getByLabelText('Ranger par sens'), '')
+    expect(cam().portFlow).toBeUndefined()
+  })
+
+  it('absent pour un switch', () => {
+    act(() => projectStore.getState().setSelection({ deviceIds: ['sw1'], linkIds: [] }))
+    render(<Inspector />)
+    expect(screen.queryByLabelText('Ranger par sens')).toBeNull()
+  })
+})
