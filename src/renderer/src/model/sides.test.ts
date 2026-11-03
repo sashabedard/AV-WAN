@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Device, PortDef, Project } from './types'
 import { createProject } from './project'
-import { resolvePortSides, sideGroupOf, sideLayout } from './sides'
+import { SIDE_GROUPS, resolvePortSides, sideGroupOf, sideLayout } from './sides'
 
 const ports = (prefix: string, connector: PortDef['connector'], n: number): PortDef[] =>
   Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i + 1}`, label: `${prefix} ${i + 1}`, connector }))
@@ -61,5 +61,13 @@ describe('sides', () => {
     const d = server({ portSide: 'left' })
     const layout = sideLayout(d, resolvePortSides(project([d]), d))
     expect(layout.left.map((p) => p.id)).toEqual(d.ports.map((p) => p.id))
+  })
+})
+
+describe('groupe audio', () => {
+  it('les connecteurs analogiques sont dans le groupe audio, le dernier', () => {
+    expect(sideGroupOf('speakon')).toBe('audio')
+    expect(sideGroupOf('xlr')).toBe('audio')
+    expect(SIDE_GROUPS.at(-1)).toBe('audio')
   })
 })

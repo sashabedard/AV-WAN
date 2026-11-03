@@ -16,6 +16,7 @@ export const canvas = {
     singlemode: 'Fibre monomode',
     dac: 'DAC',
     wifi: 'Wi-Fi',
+    audio: 'Audio analogique',
     simple: 'Liens simples'
   },
   tile: {

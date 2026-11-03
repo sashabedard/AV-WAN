@@ -53,7 +53,7 @@ export const inspector = {
     portSide: 'Côté des prises — défaut',
     groupSide: (p: { group: string }) => `Côté des prises — ${p.group}`,
     sideDefault: '— (côté par défaut)',
-    sideGroups: { reseau: 'Réseau', video: 'Vidéo', usb: 'USB / série', alim: 'Alimentation', dmx: 'DMX / pixel' },
+    sideGroups: { reseau: 'Réseau', video: 'Vidéo', usb: 'USB / série', alim: 'Alimentation', dmx: 'DMX / pixel', audio: 'Audio' },
     sideAuto: 'Automatique (face aux câbles)',
     sideTop: 'Haut',
     sideBottom: 'Bas',

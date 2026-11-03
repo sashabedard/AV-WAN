@@ -2,7 +2,7 @@ import type { Connector, Device, PortDef, Project, Side, SideGroup } from './typ
 import { facingSide, groupOfConnector, projectSizeOf, resolvePortSide, type SizeOf } from './layout'
 
 // Côté des ports par type de connecteur (spec cartes-ip-vms § 4.3, § 4.4).
-export const SIDE_GROUPS: readonly SideGroup[] = ['reseau', 'video', 'usb', 'alim', 'dmx']
+export const SIDE_GROUPS: readonly SideGroup[] = ['reseau', 'video', 'usb', 'alim', 'dmx', 'audio']
 
 export function sideGroupOf(c: Connector): SideGroup {
   return groupOfConnector(c)

@@ -53,7 +53,7 @@ export const inspector: Messages['inspector'] = {
     portSide: 'Port side — default',
     groupSide: (p) => `Port side — ${p.group}`,
     sideDefault: '— (default side)',
-    sideGroups: { reseau: 'Network', video: 'Video', usb: 'USB / serial', alim: 'Power', dmx: 'DMX / pixel' },
+    sideGroups: { reseau: 'Network', video: 'Video', usb: 'USB / serial', alim: 'Power', dmx: 'DMX / pixel', audio: 'Audio' },
     sideAuto: 'Automatic (facing the cables)',
     sideTop: 'Top',
     sideBottom: 'Bottom',

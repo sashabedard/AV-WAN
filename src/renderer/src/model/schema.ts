@@ -5,9 +5,9 @@ z.config(z.locales.fr())
 
 export const VlanIdSchema = z.number().int().min(1).max(4094)
 export const PoeClassSchema = z.enum(['af', 'at', 'bt'])
-export const ConnectorSchema = z.enum(['rj45', 'sfp', 'sfp+', 'wifi', 'usb', 'dmx', 'pixel', 'hdmi', 'sdi', 'serial', 'dc', 'displayport'])
+export const ConnectorSchema = z.enum(['rj45', 'sfp', 'sfp+', 'wifi', 'usb', 'dmx', 'pixel', 'hdmi', 'sdi', 'serial', 'dc', 'displayport', 'xlr', 'trs', 'rca', 'speakon', 'bornier'])
 export const MediumSchema = z.enum([
-  'cat5e', 'cat6', 'cat6a', 'om3', 'om4', 'os2', 'dac', 'wifi', 'usb', 'dmx', 'pixel', 'hdmi', 'sdi', 'serial', 'dc', 'displayport'
+  'cat5e', 'cat6', 'cat6a', 'om3', 'om4', 'os2', 'dac', 'wifi', 'usb', 'dmx', 'pixel', 'hdmi', 'sdi', 'serial', 'dc', 'displayport', 'audio-ligne', 'hp'
 ])
 export const CategorySchema = z.enum(['reseau', 'ordinateur', 'audio', 'video', 'eclairage', 'iot', 'capteur', 'autre'])
 export const SideSchema = z.enum(['top', 'bottom', 'left', 'right'])
@@ -17,7 +17,7 @@ export const PortSideSchema = z.enum(['auto', 'top', 'bottom', 'left', 'right'])
 export const PortDirSchema = z.enum(['in', 'out'])
 // Rangement par sens : côté des entrées, les sorties en face.
 export const PortFlowSchema = z.enum(['in-left', 'in-top', 'in-right', 'in-bottom'])
-export const SideGroupSchema = z.enum(['reseau', 'video', 'usb', 'alim', 'dmx'])
+export const SideGroupSchema = z.enum(['reseau', 'video', 'usb', 'alim', 'dmx', 'audio'])
 
 const XYSchema = z.object({ x: z.number(), y: z.number() })
 const HexColorSchema = z.string().regex(/^#[0-9A-Fa-f]{6}$/)

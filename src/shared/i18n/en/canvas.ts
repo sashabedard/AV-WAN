@@ -17,6 +17,7 @@ export const canvas: Messages['canvas'] = {
     singlemode: 'Singlemode fiber',
     dac: 'DAC',
     wifi: 'Wi-Fi',
+    audio: 'Analog audio',
     simple: 'Simple links'
   },
   tile: {

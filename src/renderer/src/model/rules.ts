@@ -2,7 +2,7 @@ import type { Connector, Device, Link, Medium, PortDef, PortRef, Project } from 
 import type { Messages } from '../../../shared/i18n/messages'
 import { PATCH_PANEL_TEMPLATE_IDS, RACK_TEMPLATE_IDS } from '../catalog/templates'
 
-export type Family = 'ethernet' | 'optical' | 'wifi' | 'usb' | 'dmx' | 'pixel' | 'hdmi' | 'sdi' | 'serial' | 'dc' | 'displayport'
+export type Family = 'ethernet' | 'optical' | 'wifi' | 'usb' | 'dmx' | 'pixel' | 'hdmi' | 'sdi' | 'serial' | 'dc' | 'displayport' | 'audio-ligne' | 'hp'
 
 // Libellés des familles de ports dans la langue de `m` (les identifiants de famille ne changent pas).
 export function familyLabels(m: Messages): Record<Family, string> {
@@ -12,6 +12,9 @@ export function familyLabels(m: Messages): Record<Family, string> {
 export function connectorFamily(c: Connector): Family {
   if (c === 'rj45') return 'ethernet'
   if (c === 'sfp' || c === 'sfp+') return 'optical'
+  // Audio analogique : niveau ligne (XLR, jack, RCA) et niveau HP (speakON, bornier).
+  if (c === 'xlr' || c === 'trs' || c === 'rca') return 'audio-ligne'
+  if (c === 'speakon' || c === 'bornier') return 'hp'
   return c
 }
 
@@ -75,6 +78,13 @@ export function defaultMedium(c: Connector): Medium {
     case 'sfp':
     case 'sfp+':
       return 'om4'
+    case 'xlr':
+    case 'trs':
+    case 'rca':
+      return 'audio-ligne'
+    case 'speakon':
+    case 'bornier':
+      return 'hp'
     default:
       return c
   }

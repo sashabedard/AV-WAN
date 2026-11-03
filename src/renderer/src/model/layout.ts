@@ -28,7 +28,8 @@ export function estimateNodeSize(device: Device, vms: readonly Vm[] = []): NodeS
 const GROUP: Record<Connector, SideGroup> = {
   rj45: 'reseau', sfp: 'reseau', 'sfp+': 'reseau', wifi: 'reseau',
   hdmi: 'video', sdi: 'video', displayport: 'video',
-  usb: 'usb', serial: 'usb', dc: 'alim', dmx: 'dmx', pixel: 'dmx'
+  usb: 'usb', serial: 'usb', dc: 'alim', dmx: 'dmx', pixel: 'dmx',
+  xlr: 'audio', trs: 'audio', rca: 'audio', speakon: 'audio', bornier: 'audio'
 }
 export const groupOfConnector = (c: Connector): SideGroup => GROUP[c]
 
