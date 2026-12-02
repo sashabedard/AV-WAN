@@ -23,7 +23,7 @@ import { useT } from '../i18n/useT'
 import { DEFAULT_RACK_HEIGHT } from '../model/racks'
 import { useCableHandlers } from '../canvas/useCableHandlers'
 import type { CordFlowEdge } from '../canvas/toFlow'
-import { mergeEdges, mergeNodes, nodesMatchDerived, syncSelected } from '../canvas/canvasHelpers'
+import { mergeEdges, mergeNodes, nodesMatchDerived, syncSelected, withoutDeselect } from '../canvas/canvasHelpers'
 import { FIT_OPTIONS, registerViewport } from '../canvas/viewport'
 import { useMountedRef } from '../canvas/useMountedRef'
 import { CordEdge } from '../canvas/CordEdge'
@@ -62,12 +62,23 @@ function RackFlow() {
   const [edges, setEdges] = useState(() => syncSelected(derived.edges, new Set(projectStore.getState().selection.linkIds)))
   useEffect(() => setEdges((prev) => mergeEdges(derived.edges, prev)), [derived.edges])
   const selection = useProjectStore((s) => s.selection)
+  // Les sélections émises par React Flow ne lui sont pas renvoyées (boucle sans fin au Shift + glisser, voir Canvas).
+  const fromFlow = useRef(new WeakSet<Selection>())
   useEffect(() => {
+    if (fromFlow.current.has(selection)) return
     setNodes((ns) => syncSelected(ns, selectedNodeIds(selection)))
     setEdges((es) => syncSelected(es, new Set(selection.linkIds)))
   }, [selection])
-  const onNodesChange = useCallback((changes: NodeChange<RackFlowNode>[]) => setNodes((ns) => applyNodeChanges(changes, ns)), [])
-  const onEdgesChange = useCallback((changes: EdgeChange<CordFlowEdge>[]) => setEdges((es) => applyEdgeChanges(changes, es)), [])
+  // Vrai le temps du Shift + clic dans le vide : React Flow vide la sélection juste après onPaneClick.
+  const keepSelection = useRef(false)
+  const onNodesChange = useCallback((changes: NodeChange<RackFlowNode>[]) => {
+    const kept = keepSelection.current ? withoutDeselect(changes) : changes
+    setNodes((ns) => applyNodeChanges(kept, ns))
+  }, [])
+  const onEdgesChange = useCallback((changes: EdgeChange<CordFlowEdge>[]) => {
+    const kept = keepSelection.current ? withoutDeselect(changes) : changes
+    setEdges((es) => applyEdgeChanges(kept, es))
+  }, [])
 
   // Ce que la vue peut montrer de la sélection du store (un appareil hors baie, une zone n'y sont pas).
   const visible = useRef({ nodes: new Set<string>(), edges: new Set<string>() })
@@ -86,10 +97,17 @@ function RackFlow() {
     const shownEdges = s.selection.linkIds.filter((id) => v.edges.has(id))
     if (sameSet(nodeIds, shown) && sameSet(edgeIds, shownEdges)) return
     if (ns.length + es.length > 0) uiStore.getState().setInspectVlan(null)
-    s.setSelection({ deviceIds: ns.filter(isDevice).map((n) => n.id), linkIds: edgeIds, rackIds: ns.filter((n) => n.type === 'rack').map((n) => n.id) })
+    const next = { deviceIds: ns.filter(isDevice).map((n) => n.id), linkIds: edgeIds, rackIds: ns.filter((n) => n.type === 'rack').map((n) => n.id) }
+    fromFlow.current.add(next)
+    s.setSelection(next)
   }, [mounted])
   // Clic dans le vide (ou sur le corps d'une baie) : vide aussi la part de la sélection que la vue ne montre pas.
-  const onPaneClick = useCallback(() => {
+  const onPaneClick = useCallback((e: ReactMouseEvent) => {
+    if (e.shiftKey) {
+      keepSelection.current = true
+      queueMicrotask(() => (keepSelection.current = false))
+      return
+    }
     const s = projectStore.getState()
     const sel = s.selection
     if (sel.deviceIds.length + sel.linkIds.length + (sel.zoneIds?.length ?? 0) + (sel.rackIds?.length ?? 0) > 0) s.setSelection(EMPTY)

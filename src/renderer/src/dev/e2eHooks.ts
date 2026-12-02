@@ -20,6 +20,7 @@ export function registerFlowInstance(instance: ReactFlowInstance<FlowNode, CordF
 
 export interface E2EHooks {
   getProject(): Project
+  getSelection(): Selection
   select(selection: Selection): void
   setView(view: 'schema' | 'racks'): void
   loadStress(): void
@@ -36,6 +37,7 @@ export interface E2EHooks {
 export function installE2EHooks(): void {
   window.__avwan = {
     getProject: () => projectStore.getState().history.present,
+    getSelection: () => projectStore.getState().selection,
     select: (selection) => projectStore.getState().setSelection(selection),
     setView: (view) => uiStore.getState().setView(view),
     menu: (action) => handleMenuAction(action),
