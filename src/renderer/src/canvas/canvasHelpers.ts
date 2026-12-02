@@ -87,3 +87,8 @@ export function selectionFromFlow(current: Selection, next: Selection): Selectio
   return empty && (current.vmIds?.length ?? 0) > 0 ? current : next
 }
 
+
+// Shift + clic dans le vide garde la sélection : React Flow la vide juste après onPaneClick, ces désélections sont ignorées.
+export function withoutDeselect<C extends { type: string }>(changes: C[]): C[] {
+  return changes.filter((c) => !(c.type === 'select' && !(c as { selected?: boolean }).selected))
+}

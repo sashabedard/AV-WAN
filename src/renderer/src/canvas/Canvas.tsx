@@ -19,13 +19,13 @@ import {
   type OnSelectionChangeParams,
   type ReactFlowInstance
 } from '@xyflow/react'
-import { projectStore, useProject, useProjectStore } from '../store/projectStore'
+import { projectStore, useProject, useProjectStore, type Selection } from '../store/projectStore'
 import { uiStore, useUiStore } from '../store/uiStore'
 import { useThemeMode } from '../theme/useThemeMode'
 import { currentMessages, useT } from '../i18n/useT'
 import { TEMPLATE_MIME } from '../panels/Palette'
 import { analyzeLinks, createFlowCache, toFlowEdges, toFlowNodes, toFlowZones, type CordFlowEdge, type FlowNode } from './toFlow'
-import { GRID, mergeEdges, mergeNodes, nodesMatchDerived, selectionFromFlow, snapPoint, syncSelected } from './canvasHelpers'
+import { GRID, mergeEdges, mergeNodes, nodesMatchDerived, selectionFromFlow, snapPoint, syncSelected, withoutDeselect } from './canvasHelpers'
 import { useCableHandlers } from './useCableHandlers'
 import { useAltKey } from './useAltKey'
 import { FIT_OPTIONS, pinCurrentView, registerViewport } from './viewport'
@@ -83,11 +83,20 @@ function CanvasInner() {
   const [edges, setEdges] = useState(derivedEdges)
   useEffect(() => setEdges((prev) => mergeEdges(derivedEdges, prev)), [derivedEdges])
   const selection = useProjectStore((s) => s.selection)
+  // Les sélections émises par React Flow : les lui renvoyer écraserait un changement plus récent
+  // (Shift + glisser sélectionne les nœuds puis leurs câbles en deux temps) et les deux boucleraient sans fin.
+  const fromFlow = useRef(new WeakSet<Selection>())
   useEffect(() => {
+    if (fromFlow.current.has(selection)) return
     setNodes((ns) => syncSelected(ns, new Set([...selection.deviceIds, ...(selection.zoneIds ?? [])])))
     setEdges((es) => syncSelected(es, new Set(selection.linkIds)))
   }, [selection])
-  const onEdgesChange = useCallback((changes: EdgeChange<CordFlowEdge>[]) => setEdges((es) => applyEdgeChanges(changes, es)), [])
+  // Vrai le temps du Shift + clic dans le vide : React Flow vide la sélection juste après onPaneClick.
+  const keepSelection = useRef(false)
+  const onEdgesChange = useCallback((changes: EdgeChange<CordFlowEdge>[]) => {
+    const kept = keepSelection.current ? withoutDeselect(changes) : changes
+    setEdges((es) => applyEdgeChanges(kept, es))
+  }, [])
 
   const pendingTemplate = useUiStore((s) => s.pendingTemplateId)
   const pendingSwitch = useUiStore((s) => s.pendingSwitch)
@@ -124,7 +133,10 @@ function CanvasInner() {
     void fitView(FIT_OPTIONS)
   }, [docId, nodesReady, nodesForDoc, fitView])
 
-  const onNodesChange = useCallback((changes: NodeChange<FlowNode>[]) => setNodes((ns) => applyNodeChanges(changes, ns)), [])
+  const onNodesChange = useCallback((changes: NodeChange<FlowNode>[]) => {
+    const kept = keepSelection.current ? withoutDeselect(changes) : changes
+    setNodes((ns) => applyNodeChanges(kept, ns))
+  }, [])
   // Glisser : une zone emporte ses membres en direct ; le store reçoit une seule opération à la fin.
   const zoneDrag = useRef<ZoneDrag | null>(null)
   const onNodeDragStart: OnNodeDrag<FlowNode> = useCallback((_e, _node, dragged) => {
@@ -153,13 +165,13 @@ function CanvasInner() {
     if (!mounted.current) return
     if (ns.length + es.length > 0) uiStore.getState().setInspectVlan(null)
     const s = projectStore.getState()
-    s.setSelection(
-      selectionFromFlow(s.selection, {
-        deviceIds: ns.filter((n) => !isZone(n)).map((n) => n.id),
-        linkIds: es.map((e) => e.id),
-        zoneIds: ns.filter(isZone).map((n) => n.id)
-      })
-    )
+    const next = selectionFromFlow(s.selection, {
+      deviceIds: ns.filter((n) => !isZone(n)).map((n) => n.id),
+      linkIds: es.map((e) => e.id),
+      zoneIds: ns.filter(isZone).map((n) => n.id)
+    })
+    fromFlow.current.add(next)
+    s.setSelection(next)
   }, [mounted])
   const onDelete = useCallback(({ nodes: ns, edges: es }: { nodes: FlowNode[]; edges: CordFlowEdge[] }) => {
     projectStore.getState().removeElements(
@@ -238,6 +250,11 @@ function CanvasInner() {
       }
       const id = ui.pendingTemplateId
       if (!id) {
+        if (e.shiftKey) {
+          keepSelection.current = true
+          queueMicrotask(() => (keepSelection.current = false))
+          return
+        }
         const s = projectStore.getState()
         if (s.selection.vmIds?.length) s.setSelection({ deviceIds: [], linkIds: [] })
         return
